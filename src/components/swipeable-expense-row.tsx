@@ -27,7 +27,7 @@ const shareToneClass = {
 
 const shareLabel = {
   borrowed: "You owe",
-  lent: "Owes you",
+  lent: "You're owed",
 } as const;
 
 export function SwipeableExpenseRow({

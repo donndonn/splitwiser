@@ -17,6 +17,7 @@ import {
 import { formatMoney } from "@/lib/money";
 import { groupedListClass } from "@/lib/utils";
 import { reverseSettlementAction } from "./actions";
+import { errorMessage, unwrap } from "@/lib/action-result";
 
 export type RecentPaymentItem = {
   id: string;
@@ -58,12 +59,10 @@ export function RecentPaymentsList({
     startTransition(async () => {
       removeOptimistic(target.id);
       try {
-        await reverseSettlementAction(groupId, target.id);
+        unwrap(await reverseSettlementAction(groupId, target.id));
         toast.success("Payment undone");
       } catch (err) {
-        toast.error(
-          err instanceof Error ? err.message : "Could not undo payment",
-        );
+        toast.error(errorMessage(err, "Could not undo payment"));
       }
     });
   }

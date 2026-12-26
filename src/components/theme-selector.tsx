@@ -42,7 +42,7 @@ export function ThemeSelector() {
               disabled={!mounted}
               onClick={() => setTheme(option.value)}
               className={cn(
-                "inline-flex h-8 items-center justify-center gap-1 rounded-md px-2 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/30 disabled:opacity-70",
+                "inline-flex h-9 items-center justify-center gap-1 rounded-md px-2 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/30 disabled:opacity-70",
                 active
                   ? "bg-card text-foreground shadow-sm ring-1 ring-border/70"
                   : "text-muted-foreground hover:bg-card/50 hover:text-foreground",

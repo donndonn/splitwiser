@@ -1,3 +1,5 @@
+import { UserError } from "@/lib/action-result";
+
 /** Longest edge after resize — readable for OCR, far smaller than phone originals. */
 export const RECEIPT_MAX_EDGE_PX = 1280;
 
@@ -89,7 +91,7 @@ export async function compressReceiptImage(
   file: File,
 ): Promise<CompressedReceiptImage> {
   if (!file.type.startsWith("image/")) {
-    throw new Error("Choose a photo of the receipt.");
+    throw new UserError("Choose a photo of the receipt.");
   }
 
   const image = await loadImageFromFile(file);
@@ -104,7 +106,7 @@ export async function compressReceiptImage(
   canvas.height = height;
   const ctx = canvas.getContext("2d");
   if (!ctx) {
-    throw new Error("Could not compress that image. Try another photo.");
+    throw new UserError("Could not compress that image. Try another photo.");
   }
   ctx.drawImage(image, 0, 0, width, height);
 
@@ -127,7 +129,7 @@ export async function compressReceiptImage(
 export function dataUrlToBase64(dataUrl: string): string {
   const comma = dataUrl.indexOf(",");
   if (comma === -1) {
-    throw new Error("Invalid image data.");
+    throw new UserError("Invalid image data.");
   }
   return dataUrl.slice(comma + 1);
 }

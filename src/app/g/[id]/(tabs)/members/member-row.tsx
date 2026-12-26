@@ -33,6 +33,7 @@ import type { FriendStatus } from "@/lib/friends";
 import type { LinkCandidate } from "@/lib/placeholder-links";
 import { removeMemberAction, renameMemberAction } from "./actions";
 import { LinkAccountDialog } from "./link-account-dialog";
+import { errorMessage, unwrap } from "@/lib/action-result";
 
 type MemberInfo = {
   id: string;
@@ -61,6 +62,7 @@ export function MemberRow({
   /** Accounts an admin can link this placeholder to; absent otherwise. */
   link?: { suggested: LinkCandidate[]; others: LinkCandidate[] };
 }) {
+  const [menuOpen, setMenuOpen] = useState(false);
   const [renameOpen, setRenameOpen] = useState(false);
   const [linkOpen, setLinkOpen] = useState(false);
   const [removeOpen, setRemoveOpen] = useState(false);
@@ -82,13 +84,13 @@ export function MemberRow({
 
     startFriendTransition(async () => {
       try {
-        await sendFriendRequestAction(targetUserId);
+        unwrap(await sendFriendRequestAction(targetUserId));
         toast.success(
           accepted ? "Friend request accepted" : "Friend request sent",
         );
       } catch (err) {
         toast.error(
-          err instanceof Error ? err.message : "Could not update friendship",
+          errorMessage(err, "Could not update friendship"),
         );
       }
     });
@@ -116,7 +118,7 @@ export function MemberRow({
           {link && link.suggested.length > 0 && (
             <button
               type="button"
-              className="mt-0.5 block truncate text-left text-xs text-primary underline-offset-2 hover:underline"
+              className="-mb-2 block truncate py-2 text-left text-xs text-primary underline-offset-2 hover:underline"
               onClick={() => setLinkOpen(true)}
             >
               Is this {link.suggested[0].displayName}?
@@ -154,7 +156,7 @@ export function MemberRow({
         )}
 
         {(canRename || canRemove || link) && (
-          <DropdownMenu>
+          <DropdownMenu open={menuOpen} onOpenChange={setMenuOpen}>
             <DropdownMenuTrigger asChild>
               <Button
                 type="button"
@@ -170,6 +172,7 @@ export function MemberRow({
                 <DropdownMenuItem
                   onSelect={(e) => {
                     e.preventDefault();
+                    setMenuOpen(false);
                     setLinkOpen(true);
                   }}
                 >
@@ -180,6 +183,7 @@ export function MemberRow({
                 <DropdownMenuItem
                   onSelect={(e) => {
                     e.preventDefault();
+                    setMenuOpen(false);
                     setRenameOpen(true);
                   }}
                 >
@@ -191,6 +195,7 @@ export function MemberRow({
                   variant="destructive"
                   onSelect={(e) => {
                     e.preventDefault();
+                    setMenuOpen(false);
                     setRemoveOpen(true);
                   }}
                 >
@@ -216,7 +221,7 @@ export function MemberRow({
 
       {canRename && (
         <Dialog open={renameOpen} onOpenChange={setRenameOpen}>
-          <DialogContent>
+          <DialogContent aria-describedby={undefined}>
             <DialogHeader>
               <DialogTitle>Rename member</DialogTitle>
             </DialogHeader>
@@ -227,11 +232,11 @@ export function MemberRow({
                 const fd = new FormData(e.currentTarget);
                 startTransition(async () => {
                   try {
-                    await renameMemberAction(groupId, member.id, fd);
+                    unwrap(await renameMemberAction(groupId, member.id, fd));
                     setRenameOpen(false);
                   } catch (err) {
                     toast.error(
-                      err instanceof Error ? err.message : "Could not rename",
+                      errorMessage(err, "Could not rename"),
                     );
                   }
                 });
@@ -239,6 +244,7 @@ export function MemberRow({
             >
               <Input
                 name="displayName"
+                aria-label="Name"
                 defaultValue={member.displayName}
                 autoFocus
                 required
@@ -271,13 +277,11 @@ export function MemberRow({
                   e.preventDefault();
                   startTransition(async () => {
                     try {
-                      await removeMemberAction(groupId, member.id);
+                      unwrap(await removeMemberAction(groupId, member.id));
                       setRemoveOpen(false);
                     } catch (err) {
                       toast.error(
-                        err instanceof Error
-                          ? err.message
-                          : "Could not remove member",
+                        errorMessage(err, "Could not remove member"),
                       );
                     }
                   });

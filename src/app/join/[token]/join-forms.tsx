@@ -1,12 +1,12 @@
 import { ChevronRight } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
   USE_ACCOUNT_PHOTO_CHOICE_FIELD,
   USE_ACCOUNT_PHOTO_FIELD,
 } from "@/lib/avatar";
+import { JoinSubmitButton } from "./join-submit-button";
 
 export type JoinPlaceholder = {
   id: string;
@@ -77,8 +77,7 @@ export function JoinMembershipForms({
           <ul className="space-y-2">
             {placeholders.map((placeholder) => (
               <li key={placeholder.id}>
-                <Button
-                  type="submit"
+                <JoinSubmitButton
                   formAction={claimPlaceholderAction.bind(null, placeholder.id)}
                   formNoValidate
                   variant="outline"
@@ -90,7 +89,7 @@ export function JoinMembershipForms({
                     className="text-muted-foreground"
                     aria-hidden="true"
                   />
-                </Button>
+                </JoinSubmitButton>
               </li>
             ))}
           </ul>
@@ -110,14 +109,13 @@ export function JoinMembershipForms({
             required
           />
         </div>
-        <Button
-          type="submit"
+        <JoinSubmitButton
           className="w-full"
           variant={hasPlaceholders ? "secondary" : "default"}
           size="lg"
         >
           Join group
-        </Button>
+        </JoinSubmitButton>
       </div>
     </form>
   );

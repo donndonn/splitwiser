@@ -12,23 +12,30 @@ export function ExpenseSplitDetails({
 }) {
   const [open, setOpen] = useState(false);
 
+  // Equal and exact splits have nothing to add to the shares listed below.
+  if (
+    breakdown.kind === "simple" &&
+    !breakdown.shares.some((share) => share.detail)
+  ) {
+    return (
+      <p className="ml-[3.25rem] text-xs text-muted-foreground">
+        {breakdown.caption}
+      </p>
+    );
+  }
+
   return (
-    <div className="mt-2 ml-14">
+    <div className="ml-[3.25rem]">
       <button
         type="button"
-        className="flex w-full max-w-md items-start justify-between gap-2 rounded-md text-left text-xs text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        className="flex min-h-11 w-full max-w-md items-center justify-between gap-2 rounded-md text-left text-xs text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         aria-expanded={open}
         onClick={() => setOpen((value) => !value)}
       >
-        <span className="min-w-0">
-          {breakdown.caption}
-          <span className="ml-1.5 text-muted-foreground/80">
-            {open ? "Hide details" : "Show details"}
-          </span>
-        </span>
+        <span className="min-w-0">{breakdown.caption}</span>
         <ChevronDown
           className={cn(
-            "mt-0.5 size-3.5 shrink-0 transition-transform",
+            "size-4 shrink-0 transition-transform",
             open && "rotate-180",
           )}
           aria-hidden
@@ -36,7 +43,7 @@ export function ExpenseSplitDetails({
       </button>
 
       {open ? (
-        <div className="mt-3 max-w-md rounded-xl border border-border/80 bg-muted/35 px-3.5 py-3 text-sm">
+        <div className="mb-3 max-w-md rounded-xl border border-border/80 bg-muted/35 px-3.5 py-3 text-sm">
           {breakdown.kind === "itemized" ? (
             <ItemizedReceipt breakdown={breakdown} />
           ) : (
@@ -86,12 +93,11 @@ function ItemizedReceipt({
       <div className="space-y-1 border-t border-border/70 pt-2.5 text-xs">
         <ReceiptRow label="Items" value={breakdown.itemSubtotalLabel} />
         {breakdown.adjustments.map((adjustment) => (
-          <div key={adjustment.label} className="space-y-0.5">
-            <ReceiptRow label={adjustment.label} value={adjustment.amountLabel} />
-            <p className="pl-0.5 text-[11px] text-muted-foreground">
-              {adjustment.note}
-            </p>
-          </div>
+          <ReceiptRow
+            key={adjustment.label}
+            label={adjustment.label}
+            value={adjustment.amountLabel}
+          />
         ))}
         <ReceiptRow label="Total" value={breakdown.totalLabel} emphasize />
       </div>
@@ -136,30 +142,21 @@ function SimpleReceipt({
   breakdown: Extract<ExpenseReceiptBreakdown, { kind: "simple" }>;
 }) {
   return (
-    <div className="space-y-3">
-      <ReceiptRow label="Total" value={breakdown.totalLabel} emphasize />
-      <p className="text-xs leading-relaxed text-muted-foreground">
-        {breakdown.explanation}
-      </p>
-      <ul className="space-y-1 border-t border-border/70 pt-2.5">
-        {breakdown.shares.map((share) => (
-          <li
-            key={share.memberId}
-            className="flex items-baseline justify-between gap-3 text-xs"
-          >
-            <span className="min-w-0 break-words text-foreground/90">
-              {share.displayName}
-              {share.detail ? (
-                <span className="text-muted-foreground"> · {share.detail}</span>
-              ) : null}
-            </span>
-            <span className="shrink-0 font-medium tabular-nums">
-              {share.amountLabel}
-            </span>
-          </li>
-        ))}
-      </ul>
-    </div>
+    <ul className="space-y-1">
+      {breakdown.shares.map((share) => (
+        <li
+          key={share.memberId}
+          className="flex items-baseline justify-between gap-3 text-xs"
+        >
+          <span className="min-w-0 break-words text-foreground/90">
+            {share.displayName}
+          </span>
+          <span className="shrink-0 font-medium tabular-nums">
+            {share.detail}
+          </span>
+        </li>
+      ))}
+    </ul>
   );
 }
 

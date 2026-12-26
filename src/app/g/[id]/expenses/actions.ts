@@ -27,6 +27,11 @@ import {
   deleteReceiptBlob,
   putReceiptBlob,
 } from "@/lib/receipt-blob-store";
+import {
+  UserError,
+  actionResult,
+  type ActionResult,
+} from "@/lib/action-result";
 
 type SplitPayload = {
   memberId: string;
@@ -46,7 +51,7 @@ const entryModes: ExpenseEntryMode[] = ["simple", "itemized"];
 function parseSplitPayload(raw: string): SplitPayload {
   const parsed: unknown = JSON.parse(raw);
   if (!Array.isArray(parsed) || parsed.length === 0) {
-    throw new Error("At least one person must be included in the split");
+    throw new UserError("At least one person must be included in the split");
   }
 
   const splits = parsed.map((value) => {
@@ -71,7 +76,7 @@ function parseSplitPayload(raw: string): SplitPayload {
   });
 
   if (new Set(splits.map((split) => split.memberId)).size !== splits.length) {
-    throw new Error("A person cannot appear more than once in a split");
+    throw new UserError("A person cannot appear more than once in a split");
   }
   return splits;
 }
@@ -90,7 +95,7 @@ function parseItemizedPayload(raw: string): ItemizedPayload {
   function parseAdjustmentCents(value: unknown, label: string): number {
     if (value == null) return 0;
     if (!Number.isInteger(value) || Number(value) < 0) {
-      throw new Error(`Invalid ${label}`);
+      throw new UserError(`Invalid ${label}`);
     }
     return Number(value);
   }
@@ -153,10 +158,10 @@ async function getGroupMemberIds(groupId: string): Promise<Set<string>> {
 
 function parseCommonFields(formData: FormData) {
   const description = String(formData.get("description") ?? "").trim();
-  if (!description) throw new Error("Description is required");
+  if (!description) throw new UserError("Description is required");
 
   const amountCents = parseAmountToCents(String(formData.get("amount") ?? ""));
-  if (amountCents <= 0) throw new Error("Amount must be greater than zero");
+  if (amountCents <= 0) throw new UserError("Amount must be greater than zero");
 
   const paidByMemberId = String(formData.get("paidByMemberId") ?? "");
   const spentAtRaw = String(formData.get("spentAt") ?? "");
@@ -228,7 +233,11 @@ function parseExpenseDetails(
   };
 }
 
-export async function createExpenseAction(groupId: string, formData: FormData) {
+export async function createExpenseAction(groupId: string, formData: FormData): Promise<ActionResult> {
+  return actionResult(() => createExpense(groupId, formData));
+}
+
+async function createExpense(groupId: string, formData: FormData) {
   const { member } = await requireMember(groupId);
   const common = parseCommonFields(formData);
   const details = parseExpenseDetails(
@@ -260,7 +269,7 @@ export async function createExpenseAction(groupId: string, formData: FormData) {
       });
       uploadedPathname = uploaded.pathname;
     } catch {
-      throw new Error("Could not store the receipt photo. Try again.");
+      throw new UserError("Could not store the receipt photo. Try again.");
     }
   }
 
@@ -350,6 +359,14 @@ export async function updateExpenseAction(
   groupId: string,
   expenseId: string,
   formData: FormData,
+): Promise<ActionResult> {
+  return actionResult(() => updateExpense(groupId, expenseId, formData));
+}
+
+async function updateExpense(
+  groupId: string,
+  expenseId: string,
+  formData: FormData,
 ) {
   const { member } = await requireMember(groupId);
   const common = parseCommonFields(formData);
@@ -381,7 +398,7 @@ export async function updateExpenseAction(
       ),
     )
     .limit(1);
-  if (!existing) throw new Error("Expense not found");
+  if (!existing) throw new UserError("Expense not found");
 
   const receiptImage = readReceiptImageFromFormData(formData);
   let uploadedPathname: string | null = null;
@@ -395,7 +412,7 @@ export async function updateExpenseAction(
       });
       uploadedPathname = uploaded.pathname;
     } catch {
-      throw new Error("Could not store the receipt photo. Try again.");
+      throw new UserError("Could not store the receipt photo. Try again.");
     }
   }
 
@@ -432,7 +449,7 @@ export async function updateExpenseAction(
       .returning({ id: expenses.id });
 
     if (updated.length === 0) {
-      throw new Error("Expense not found");
+      throw new UserError("Expense not found");
     }
 
     await tx
@@ -515,10 +532,18 @@ export async function attachReceiptAction(
   groupId: string,
   expenseId: string,
   formData: FormData,
+): Promise<ActionResult> {
+  return actionResult(() => attachReceipt(groupId, expenseId, formData));
+}
+
+async function attachReceipt(
+  groupId: string,
+  expenseId: string,
+  formData: FormData,
 ) {
   await requireMember(groupId);
   const receiptImage = readReceiptImageFromFormData(formData);
-  if (!receiptImage) throw new Error("Choose a receipt photo");
+  if (!receiptImage) throw new UserError("Choose a receipt photo");
 
   const [existing] = await db
     .select({
@@ -534,9 +559,9 @@ export async function attachReceiptAction(
       ),
     )
     .limit(1);
-  if (!existing) throw new Error("Expense not found");
+  if (!existing) throw new UserError("Expense not found");
   if (existing.receiptBlobPathname) {
-    throw new Error("This expense already has a receipt");
+    throw new UserError("This expense already has a receipt");
   }
 
   let uploadedPathname: string | null = null;
@@ -574,7 +599,7 @@ export async function attachReceiptAction(
     ) {
       throw err;
     }
-    throw new Error("Could not store the receipt photo. Try again.");
+    throw new UserError("Could not store the receipt photo. Try again.");
   }
 
   revalidatePath(`/g/${groupId}/expenses/${expenseId}`);

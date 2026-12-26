@@ -1,5 +1,6 @@
 import { formatDistanceToNow } from "date-fns";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { DeleteCommentButton } from "@/components/delete-comment-button";
 import { ExpenseCommentComposer } from "@/components/expense-comment-composer";
 import type { CommentFormState } from "@/app/g/[id]/expenses/comment-actions";
 
@@ -33,12 +34,10 @@ export function ExpenseComments({
 }) {
   return (
     <section className="mt-6 space-y-3" aria-labelledby="expense-comments">
-      <h3 id="expense-comments" className="text-sm font-medium">
+      <h2 id="expense-comments" className="text-sm font-medium">
         Comments
-      </h3>
-      {comments.length === 0 ? (
-        <p className="text-sm text-muted-foreground">No comments yet.</p>
-      ) : (
+      </h2>
+      {comments.length === 0 ? null : (
         <ul className="space-y-3">
           {comments.map((comment) => (
             <li key={comment.id} className="flex gap-2.5">
@@ -49,27 +48,22 @@ export function ExpenseComments({
                 <AvatarFallback>{initials(comment.authorName)}</AvatarFallback>
               </Avatar>
               <div className="min-w-0 flex-1">
-                <div className="flex flex-wrap items-baseline gap-x-2 text-xs text-muted-foreground">
-                  <span className="text-sm font-medium text-foreground">
+                <div className="flex items-baseline gap-x-2 text-xs text-muted-foreground">
+                  <span className="min-w-0 truncate text-sm font-medium text-foreground">
                     {comment.authorName}
                   </span>
-                  <time dateTime={comment.createdAt.toISOString()}>
+                  <time
+                    className="shrink-0"
+                    dateTime={comment.createdAt.toISOString()}
+                  >
                     {formatDistanceToNow(comment.createdAt, {
                       addSuffix: true,
                     })}
                   </time>
                   {comment.canDelete ? (
-                    <form
+                    <DeleteCommentButton
                       action={deleteAction.bind(null, comment.id)}
-                      className="ml-auto"
-                    >
-                      <button
-                        type="submit"
-                        className="text-xs text-muted-foreground underline-offset-2 hover:text-destructive hover:underline"
-                      >
-                        Delete
-                      </button>
-                    </form>
+                    />
                   ) : null}
                 </div>
                 <p className="mt-0.5 text-sm break-words whitespace-pre-wrap">

@@ -8,6 +8,11 @@ import { logGroupActivity } from "@/lib/activity";
 import { requireMember } from "@/lib/auth-guards";
 import { getGroupBalances } from "@/lib/balances";
 import { parseAmountToCents, suggestSettlements } from "@/lib/money";
+import {
+  UserError,
+  actionResult,
+  type ActionResult,
+} from "@/lib/action-result";
 
 function revalidateSettlementPaths(groupId: string) {
   revalidatePath(`/g/${groupId}`);
@@ -25,13 +30,20 @@ async function namesForMembers(groupId: string, memberIds: string[]) {
     .where(and(eq(members.groupId, groupId), inArray(members.id, unique)));
 
   if (rows.length !== unique.length) {
-    throw new Error("Those people are not in this group");
+    throw new UserError("Those people are not in this group");
   }
 
   return new Map(rows.map((row) => [row.id, row.displayName]));
 }
 
 export async function recordSettlementAction(
+  groupId: string,
+  formData: FormData,
+): Promise<ActionResult> {
+  return actionResult(() => recordSettlement(groupId, formData));
+}
+
+async function recordSettlement(
   groupId: string,
   formData: FormData,
 ) {
@@ -43,14 +55,14 @@ export async function recordSettlementAction(
   const note = String(formData.get("note") ?? "").trim() || null;
 
   if (!fromMemberId || !toMemberId) {
-    throw new Error("Select who paid whom");
+    throw new UserError("Select who paid whom");
   }
   if (fromMemberId === toMemberId) {
-    throw new Error("Payer and recipient must be different");
+    throw new UserError("Payer and recipient must be different");
   }
 
   const amountCents = parseAmountToCents(amountRaw);
-  if (amountCents <= 0) throw new Error("Amount must be greater than zero");
+  if (amountCents <= 0) throw new UserError("Amount must be greater than zero");
 
   const nameById = await namesForMembers(groupId, [fromMemberId, toMemberId]);
 
@@ -83,7 +95,11 @@ export async function recordSettlementAction(
 }
 
 /** Record every remaining suggested transfer so the group nets to zero. */
-export async function settleGroupAction(groupId: string) {
+export async function settleGroupAction(groupId: string): Promise<ActionResult> {
+  return actionResult(() => settleGroup(groupId));
+}
+
+async function settleGroup(groupId: string) {
   const { member } = await requireMember(groupId);
 
   const [roster, balances] = await Promise.all([
@@ -105,7 +121,7 @@ export async function settleGroupAction(groupId: string) {
   );
 
   if (suggestions.length === 0) {
-    throw new Error("Everyone is already settled");
+    throw new UserError("Everyone is already settled");
   }
 
   const nameById = new Map(roster.map((row) => [row.id, row.displayName]));
@@ -143,6 +159,13 @@ export async function settleGroupAction(groupId: string) {
 export async function reverseSettlementAction(
   groupId: string,
   settlementId: string,
+): Promise<ActionResult> {
+  return actionResult(() => reverseSettlement(groupId, settlementId));
+}
+
+async function reverseSettlement(
+  groupId: string,
+  settlementId: string,
 ) {
   const { member } = await requireMember(groupId);
 
@@ -156,7 +179,7 @@ export async function reverseSettlementAction(
       .limit(1);
 
     if (!existing) {
-      throw new Error("Payment not found");
+      throw new UserError("Payment not found");
     }
 
     const nameRows = await tx
@@ -189,5 +212,4 @@ export async function reverseSettlementAction(
   });
 
   revalidateSettlementPaths(groupId);
-  return { ok: true as const };
 }

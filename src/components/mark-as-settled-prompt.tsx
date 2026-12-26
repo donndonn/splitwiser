@@ -15,6 +15,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
+import { errorMessage, unwrap } from "@/lib/action-result";
 
 export function MarkAsSettledPrompt({ groupId }: { groupId: string }) {
   const router = useRouter();
@@ -32,7 +33,7 @@ export function MarkAsSettledPrompt({ groupId }: { groupId: string }) {
       } catch (err) {
         setHidden(false);
         toast.error(
-          err instanceof Error ? err.message : "Could not dismiss",
+          errorMessage(err, "Could not dismiss"),
         );
       }
     });
@@ -42,15 +43,13 @@ export function MarkAsSettledPrompt({ groupId }: { groupId: string }) {
     setHidden(true);
     startTransition(async () => {
       try {
-        await markGroupSettledAction(groupId);
+        unwrap(await markGroupSettledAction(groupId));
         toast.success("Marked as settled");
         router.refresh();
       } catch (err) {
         setHidden(false);
         toast.error(
-          err instanceof Error
-            ? err.message
-            : "Could not mark as settled",
+          errorMessage(err, "Could not mark as settled"),
         );
       }
     });

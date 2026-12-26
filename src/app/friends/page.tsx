@@ -1,13 +1,14 @@
 import Link from "next/link";
 import { eq } from "drizzle-orm";
-import { ChevronRight } from "lucide-react";
+import { ChevronRight, UserPlus } from "lucide-react";
 import { AppBottomNav } from "@/components/app-bottom-nav";
 import { AppShell } from "@/components/app-shell";
 import { SubmitButton } from "@/components/submit-button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { Button } from "@/components/ui/button";
 import {
   Card,
-  CardDescription,
+  CardContent,
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
@@ -49,13 +50,24 @@ export default async function FriendsPage() {
       <AppShell
         title="Friends"
         withBottomNav
-        actions={<FriendSearch hasUsername={hasUsername} />}
+        actions={
+          <FriendSearch hasUsername={hasUsername}>
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon"
+              aria-label="Find friends"
+            >
+              <UserPlus className="size-5" />
+            </Button>
+          </FriendSearch>
+        }
       >
         <div className="space-y-6">
 
         {incoming.length > 0 && (
           <div className="space-y-2">
-            <h3 className="text-sm font-medium">Friend requests</h3>
+            <h2 className="text-sm font-medium">Friend requests</h2>
             <ul className="divide-y divide-border overflow-hidden rounded-2xl bg-card ring-1 ring-foreground/[0.07]">
               {incoming.map((req) => (
                 <li
@@ -96,7 +108,7 @@ export default async function FriendsPage() {
 
         {outgoing.length > 0 && (
           <div className="space-y-2">
-            <h3 className="text-sm font-medium">Sent requests</h3>
+            <h2 className="text-sm font-medium">Sent requests</h2>
             <ul className="divide-y divide-border overflow-hidden rounded-2xl bg-card ring-1 ring-foreground/[0.07]">
               {outgoing.map((req) => (
                 <li
@@ -129,14 +141,18 @@ export default async function FriendsPage() {
           <Card>
             <CardHeader>
               <CardTitle>No friends yet</CardTitle>
-              <CardDescription>
-                Search by email, phone, or @username.
-              </CardDescription>
             </CardHeader>
+            <CardContent>
+              <FriendSearch hasUsername={hasUsername}>
+                <Button type="button" className="w-full">
+                  Find friends
+                </Button>
+              </FriendSearch>
+            </CardContent>
           </Card>
         ) : (
           <div className="space-y-2">
-            <h3 className="text-sm font-medium">Your friends</h3>
+            <h2 className="text-sm font-medium">Your friends</h2>
             <ul className="divide-y divide-border overflow-hidden rounded-2xl bg-card shadow-sm shadow-foreground/[0.04] ring-1 ring-foreground/[0.07]">
               {friends.map((friend) => (
                 <li key={friend.id}>
@@ -178,7 +194,7 @@ export default async function FriendsPage() {
 
 function FriendBalance({ nets }: { nets: CurrencyNet[] }) {
   if (nets.length === 0) {
-    return <p className="text-sm text-muted-foreground">settled</p>;
+    return <p className="text-sm text-muted-foreground">Settled up</p>;
   }
 
   return (

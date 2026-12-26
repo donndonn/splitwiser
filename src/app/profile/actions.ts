@@ -9,20 +9,29 @@ import { readAvatarImageFromFormData } from "@/lib/avatar";
 import { setAvatarWithoutUpload, uploadAvatar } from "@/lib/avatar-store";
 import { validateUsername } from "@/lib/friends";
 import { parseVenmoUsername } from "@/lib/venmo";
+import {
+  UserError,
+  actionResult,
+  type ActionResult,
+} from "@/lib/action-result";
 
 const MAX_NAME_LENGTH = 50;
 
-export async function updateProfileAction(formData: FormData) {
+export async function updateProfileAction(formData: FormData): Promise<ActionResult> {
+  return actionResult(() => updateProfile(formData));
+}
+
+async function updateProfile(formData: FormData) {
   const user = await requireUser("/profile");
   const name = String(formData.get("name") ?? "").trim();
   const usernameRaw = String(formData.get("username") ?? "");
   const venmoUsername = parseVenmoUsername(String(formData.get("venmo") ?? ""));
 
   if (!name) {
-    throw new Error("Display name is required");
+    throw new UserError("Display name is required");
   }
   if (name.length > MAX_NAME_LENGTH) {
-    throw new Error(`Display name must be ${MAX_NAME_LENGTH} characters or fewer`);
+    throw new UserError(`Display name must be ${MAX_NAME_LENGTH} characters or fewer`);
   }
 
   const username = validateUsername(usernameRaw);
@@ -39,7 +48,7 @@ export async function updateProfileAction(formData: FormData) {
     .limit(1);
 
   if (taken) {
-    throw new Error("That username is already taken");
+    throw new UserError("That username is already taken");
   }
 
   await db
@@ -57,7 +66,11 @@ function revalidateAvatar() {
   revalidatePath("/", "layout");
 }
 
-export async function uploadAvatarAction(formData: FormData) {
+export async function uploadAvatarAction(formData: FormData): Promise<ActionResult> {
+  return actionResult(() => saveUploadedAvatar(formData));
+}
+
+async function saveUploadedAvatar(formData: FormData) {
   const user = await requireUser("/profile");
   const upload = readAvatarImageFromFormData(formData);
   await uploadAvatar(db, user.id, upload);

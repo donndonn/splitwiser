@@ -33,9 +33,10 @@ export default async function NewExpensePage({
 
   const friends = member.isAdmin
     ? (await listFriendsNotInGroup(user.id, roster)).map(
-        ({ id, displayName, email, image }) => ({
+        ({ id, displayName, username, email, image }) => ({
           id,
           displayName,
+          username,
           email,
           image,
         }),

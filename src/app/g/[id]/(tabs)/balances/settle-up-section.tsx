@@ -24,6 +24,7 @@ import {
 } from "@/components/ui/sheet";
 import { formatCents, formatMoney } from "@/lib/money";
 import {
+  memberBalanceLabel,
   paymentActionLabel,
   rowIdForSuggestion,
   type SettlementSuggestion,
@@ -37,6 +38,7 @@ import {
 } from "@/lib/venmo";
 import { recordSettlementAction, settleGroupAction } from "./actions";
 import { RecordPaymentForm } from "./record-payment-form";
+import { errorMessage, unwrap } from "@/lib/action-result";
 
 /** Simple V mark. Not Venmo’s trademarked wordmark. */
 function VenmoMark({ className }: { className?: string }) {
@@ -128,11 +130,18 @@ export function SettleUpSection({
 
   const suggestionsByRow = useMemo(() => {
     const map = new Map<string, SettlementSuggestion[]>();
+    const add = (rowId: string, suggestion: SettlementSuggestion) => {
+      map.set(rowId, [...(map.get(rowId) ?? []), suggestion]);
+    };
     for (const suggestion of suggestions) {
-      const rowId = rowIdForSuggestion(suggestion, currentMemberId);
-      const list = map.get(rowId) ?? [];
-      list.push(suggestion);
-      map.set(rowId, list);
+      add(rowIdForSuggestion(suggestion, currentMemberId), suggestion);
+      // Your own row lists every payment you're part of.
+      if (
+        suggestion.fromMemberId === currentMemberId ||
+        suggestion.toMemberId === currentMemberId
+      ) {
+        add(currentMemberId, suggestion);
+      }
     }
     return map;
   }, [suggestions, currentMemberId]);
@@ -164,11 +173,11 @@ export function SettleUpSection({
 
     startTransition(async () => {
       try {
-        await recordSettlementAction(groupId, fd);
+        unwrap(await recordSettlementAction(groupId, fd));
         toast.success("Payment recorded");
       } catch (err) {
         toast.error(
-          err instanceof Error ? err.message : "Could not record payment",
+          errorMessage(err, "Could not record payment"),
         );
       }
     });
@@ -196,11 +205,11 @@ export function SettleUpSection({
     setSettleOpen(false);
     startTransition(async () => {
       try {
-        await settleGroupAction(groupId);
+        unwrap(await settleGroupAction(groupId));
         toast.success("Group settled");
       } catch (err) {
         toast.error(
-          err instanceof Error ? err.message : "Could not settle the group",
+          errorMessage(err, "Could not settle the group"),
         );
       }
     });
@@ -236,11 +245,7 @@ export function SettleUpSection({
                           : "text-muted-foreground",
                     )}
                   >
-                    {row.netCents === 0
-                      ? "settled"
-                      : row.netCents > 0
-                        ? `owed ${formatMoney(row.netCents, currency)}`
-                        : `owes ${formatMoney(-row.netCents, currency)}`}
+                    {memberBalanceLabel(row.netCents, currency, row.isYou)}
                   </span>
                   {rowSuggestions.length > 0 && (
                     <ChevronRight
@@ -257,7 +262,6 @@ export function SettleUpSection({
                   <button
                     type="button"
                     className="flex min-h-14 w-full items-center justify-between gap-3 px-4 py-3 text-left transition-colors hover:bg-muted/40 focus-visible:bg-muted/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
-                    aria-label={`Payment options for ${row.displayName}`}
                     disabled={pending}
                     onClick={() => setSelectedRowId(row.memberId)}
                   >
@@ -408,7 +412,11 @@ export function SettleUpSection({
         >
           <SheetHeader>
             <SheetTitle>
-              {selectedRow ? `Payments for ${selectedRow.displayName}` : "Payments"}
+              {selectedRow?.isYou
+                ? "Your payments"
+                : selectedRow
+                  ? `Payments for ${selectedRow.displayName}`
+                  : "Payments"}
             </SheetTitle>
           </SheetHeader>
           <div className="max-h-[60dvh] space-y-4 overflow-y-auto px-4 pb-8">

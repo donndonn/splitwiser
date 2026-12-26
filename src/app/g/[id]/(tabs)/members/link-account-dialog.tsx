@@ -13,6 +13,7 @@ import {
 } from "@/components/ui/dialog";
 import type { LinkCandidate } from "@/lib/placeholder-links";
 import { linkPlaceholderAction } from "./actions";
+import { errorMessage, unwrap } from "@/lib/action-result";
 
 function candidateContext(candidate: LinkCandidate): string {
   const parts: string[] = [];
@@ -94,11 +95,11 @@ export function LinkAccountDialog({
   function link(candidate: LinkCandidate) {
     startTransition(async () => {
       try {
-        await linkPlaceholderAction(groupId, memberId, candidate.id);
+        unwrap(await linkPlaceholderAction(groupId, memberId, candidate.id));
         toast.success(`Linked ${memberName} to ${candidate.displayName}`);
         onOpenChange(false);
       } catch (err) {
-        toast.error(err instanceof Error ? err.message : "Could not link");
+        toast.error(errorMessage(err, "Could not link"));
       }
     });
   }

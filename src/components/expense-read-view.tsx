@@ -41,7 +41,7 @@ function PersonAvatar({
 export function ExpenseReadView({
   description,
   amountLabel,
-  addedByLine,
+  metaLine,
   payer,
   shares,
   notes,
@@ -50,7 +50,7 @@ export function ExpenseReadView({
 }: {
   description: string;
   amountLabel: string;
-  addedByLine: string;
+  metaLine: string;
   payer: ExpensePerson;
   shares: ExpenseShareRow[];
   notes?: string | null;
@@ -66,9 +66,8 @@ export function ExpenseReadView({
         <p className="mt-1 text-3xl font-semibold tracking-tight tabular-nums">
           {amountLabel}
         </p>
+        <p className="mt-1 text-sm text-muted-foreground">{metaLine}</p>
       </header>
-
-      <p className="text-sm text-muted-foreground">{addedByLine}</p>
 
       <section className="pt-1">
         <div className="flex items-center gap-3">

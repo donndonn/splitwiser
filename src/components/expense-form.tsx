@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
+import { format } from "date-fns";
 import {
   CalendarDays,
   Check,
@@ -57,6 +58,11 @@ import {
   type SplitMode,
 } from "@/lib/money";
 import { cn, groupedListClass } from "@/lib/utils";
+import {
+  errorMessage,
+  unwrap,
+  type ActionResult,
+} from "@/lib/action-result";
 
 export type MemberOption = {
   id: string;
@@ -98,7 +104,7 @@ type Props = {
   currency: string;
   defaultPaidById: string;
   defaultValues?: SimpleExpenseDefaults | ItemizedExpenseDefaults;
-  action: (formData: FormData) => Promise<void>;
+  action: (formData: FormData) => Promise<ActionResult>;
   submitLabel?: string;
   /** Pin Save to the bottom of a viewport column. No tab-bar offset. */
   pinnedSubmit?: boolean;
@@ -708,19 +714,18 @@ export function ExpenseForm({
         )
       : selectedMembers;
   const splitCaption = (() => {
-    if (splitStatus === "invalid") return "Check the split details";
-    if (splitStatus === "incomplete") return "Finish setting up this split";
+    if (splitStatus === "invalid") return "Fix the split";
+    if (splitStatus === "incomplete") return "Finish the split";
     if (entryMode === "simple" && mode === "equal" && simplePreview?.ok) {
       const shares = simplePreview.splits.map((split) => split.amountCents);
-      if (shares.length === 0) return null;
+      if (shares.length === 0) return splitTitle;
       const low = Math.min(...shares);
       const high = Math.max(...shares);
       return low === high
-        ? `${formatMoney(low, currency)} each`
-        : `${formatMoney(low, currency)}–${formatMoney(high, currency)} each`;
+        ? `${splitTitle} · ${formatMoney(low, currency)} each`
+        : `${splitTitle} · ${formatMoney(low, currency)}–${formatMoney(high, currency)} each`;
     }
-    if (splitStatus === "balanced") return "Tap to review each share";
-    return null;
+    return splitTitle;
   })();
 
   function memberIdsSummary(memberIds: string[]) {
@@ -946,7 +951,7 @@ export function ExpenseForm({
           if (attachedReceipt) {
             formData.set("receiptImage", attachedReceipt);
           }
-          await action(formData);
+          unwrap(await action(formData));
         } catch (actionError) {
           if (
             actionError &&
@@ -960,7 +965,7 @@ export function ExpenseForm({
             throw actionError;
           }
           setError(
-            actionError instanceof Error ? actionError.message : "Could not save",
+            errorMessage(actionError, "Could not save"),
           );
         }
       }}
@@ -1033,7 +1038,7 @@ export function ExpenseForm({
             type="date"
             required
             defaultValue={
-              defaultValues?.spentAt ?? new Date().toISOString().slice(0, 10)
+              defaultValues?.spentAt ?? format(new Date(), "yyyy-MM-dd")
             }
             // The pill has its own icon; open the picker from anywhere on it.
             onClick={(event) => event.currentTarget.showPicker?.()}
@@ -1078,14 +1083,7 @@ export function ExpenseForm({
             <Scale className="size-4" />
           </span>
           <span className="min-w-0 flex-1">
-            <span className="block text-xs text-muted-foreground">
-              {splitTitle}
-            </span>
-            <span className="block truncate font-medium">
-              {splitMembers.length > 0
-                ? splitMembers.map((member) => member.displayName).join(", ")
-                : "No one yet"}
-            </span>
+            {/* One line, so the row keeps its height while you type. */}
             <span
               className={cn(
                 "block truncate text-xs",
@@ -1096,21 +1094,11 @@ export function ExpenseForm({
             >
               {splitCaption}
             </span>
-          </span>
-          <span className="flex shrink-0 -space-x-2">
-            {splitMembers.slice(0, 3).map((member) => (
-              <span
-                key={member.id}
-                className="flex size-7 items-center justify-center rounded-full bg-secondary text-[10px] font-bold ring-2 ring-card"
-              >
-                {memberInitials(member.displayName)}
-              </span>
-            ))}
-            {splitMembers.length > 3 && (
-              <span className="flex size-7 items-center justify-center rounded-full bg-muted text-[10px] font-semibold text-muted-foreground ring-2 ring-card">
-                +{splitMembers.length - 3}
-              </span>
-            )}
+            <span className="block truncate font-medium">
+              {splitMembers.length > 0
+                ? splitMembers.map((member) => member.displayName).join(", ")
+                : "No one yet"}
+            </span>
           </span>
           <ChevronRight className="size-4 shrink-0 text-muted-foreground" />
         </button>
@@ -1191,7 +1179,8 @@ export function ExpenseForm({
                   Split options
                 </h2>
                 <p className="truncate text-xs text-muted-foreground">
-                  {amount.trim() || "0.00"} {currency}
+                  {currencySymbol}
+                  {amount.trim() || "0.00"}
                 </p>
               </div>
               <Button
@@ -1220,6 +1209,7 @@ export function ExpenseForm({
                       <button
                         key={value}
                         type="button"
+                        aria-pressed={selected}
                         className={cn(
                           "flex min-h-12 min-w-[4.25rem] flex-1 items-center justify-center rounded-xl px-2 text-[11px] font-semibold whitespace-nowrap transition-colors focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/20 sm:text-xs",
                           selected
@@ -1280,24 +1270,26 @@ export function ExpenseForm({
               {members.map((member) => (
                 <div
                   key={member.id}
-                  className="flex min-h-14 items-center gap-3 border-b border-border/65 px-4 py-2 last:border-b-0"
+                  className="flex min-h-14 items-center gap-3 border-b border-border/65 pr-4 last:border-b-0"
                 >
-                  <input
-                    type="checkbox"
-                    aria-label={`Include ${member.displayName}`}
-                    className="size-5 accent-primary"
-                    checked={!!included[member.id]}
-                    onChange={(event) => {
-                      setSplitInteracted(true);
-                      setIncluded((current) => ({
-                        ...current,
-                        [member.id]: event.target.checked,
-                      }));
-                    }}
-                  />
-                  <span className="min-w-0 flex-1 truncate text-sm">
-                    {member.displayName}
-                  </span>
+                  <label className="flex min-h-14 min-w-0 flex-1 cursor-pointer items-center gap-3 pl-4">
+                    <input
+                      type="checkbox"
+                      aria-label={`Include ${member.displayName}`}
+                      className="size-5 accent-primary"
+                      checked={!!included[member.id]}
+                      onChange={(event) => {
+                        setSplitInteracted(true);
+                        setIncluded((current) => ({
+                          ...current,
+                          [member.id]: event.target.checked,
+                        }));
+                      }}
+                    />
+                    <span className="min-w-0 flex-1 truncate text-sm">
+                      {member.displayName}
+                    </span>
+                  </label>
                   {mode !== "equal" && included[member.id] && (
                     <Input
                       aria-label={`${member.displayName} ${mode}`}
@@ -1357,7 +1349,7 @@ export function ExpenseForm({
         <div className="space-y-4">
           <section className="space-y-2">
             <div className="flex items-center gap-2 px-0.5">
-              <Label className="shrink-0">Receipt items</Label>
+              <Label className="shrink-0">Items</Label>
               <div className="ml-auto flex items-center gap-2">
                 <DropdownMenu>
                   <DropdownMenuTrigger asChild>
@@ -1390,9 +1382,6 @@ export function ExpenseForm({
                     ))}
                   </DropdownMenuContent>
                 </DropdownMenu>
-                <span className="text-xs whitespace-nowrap text-muted-foreground tabular-nums">
-                  {items.length} {items.length === 1 ? "item" : "items"}
-                </span>
               </div>
             </div>
 
@@ -1488,59 +1477,6 @@ export function ExpenseForm({
                             placeholder="0.00"
                           />
                         </div>
-                        <div className="flex h-7 items-center">
-                          <Button
-                            type="button"
-                            variant="ghost"
-                            size="icon-xs"
-                            className="size-5 text-muted-foreground"
-                            aria-label={`Decrease quantity for item ${index + 1}`}
-                            disabled={item.quantity <= 1}
-                            onClick={() =>
-                              updateItem(item.key, {
-                                quantity: Math.max(1, item.quantity - 1),
-                                portions: resizePortions(
-                                  item,
-                                  Math.max(1, item.quantity - 1),
-                                ),
-                              })
-                            }
-                          >
-                            <Minus className="size-3" />
-                          </Button>
-                          <span
-                            className="min-w-5 text-center text-[11px] font-semibold tabular-nums text-muted-foreground"
-                            aria-label={`Quantity ${item.quantity}`}
-                          >
-                            ×{item.quantity}
-                          </span>
-                          <Button
-                            type="button"
-                            variant="ghost"
-                            size="icon-xs"
-                            className="size-5 text-muted-foreground"
-                            aria-label={`Increase quantity for item ${index + 1}`}
-                            onClick={() =>
-                              updateItem(item.key, {
-                                quantity: item.quantity + 1,
-                                portions: resizePortions(
-                                  item,
-                                  item.quantity + 1,
-                                ),
-                              })
-                            }
-                          >
-                            <Plus className="size-3" />
-                          </Button>
-                        </div>
-                        <button
-                          type="button"
-                          className="flex size-7 items-center justify-center rounded-lg text-muted-foreground hover:bg-secondary/70 focus-visible:ring-3 focus-visible:ring-ring/20 focus-visible:outline-none"
-                          aria-label={`Edit item ${index + 1}`}
-                          onClick={() => setAssignmentItemKey(item.key)}
-                        >
-                          <ChevronRight className="size-4" />
-                        </button>
                       </div>
                     </div>
 
@@ -1554,44 +1490,92 @@ export function ExpenseForm({
                       </p>
                     )}
 
-                    <button
-                      type="button"
-                      className={cn(
-                        "mt-0.5 flex min-h-7 w-full min-w-0 items-center gap-1.5 rounded-lg px-0.5 py-0.5 text-left text-xs transition-colors focus-visible:ring-3 focus-visible:ring-ring/20 focus-visible:outline-none",
-                        (itemHasUnassignedShare(item) && splitInteracted) ||
-                          (!item.portions &&
-                            (item.splitMode ?? "equal") !== "equal" &&
-                            !summarizeItemSplit(item).balanced)
-                          ? "text-destructive"
-                          : "text-muted-foreground hover:text-foreground",
-                      )}
-                      aria-label={`Choose who shared item ${index + 1}. Currently ${assignmentSummary(item)}`}
-                      onClick={() => setAssignmentItemKey(item.key)}
-                    >
-                      {assigned.length > 0 ? (
-                        <span className="flex shrink-0 items-center -space-x-1.5">
-                          {visibleAssignees.map((member) => (
-                            <span
-                              key={member.id}
-                              className="flex size-5 items-center justify-center rounded-full bg-secondary text-[9px] font-bold text-secondary-foreground ring-2 ring-card"
-                              title={member.displayName}
-                            >
-                              {memberInitials(member.displayName)}
-                            </span>
-                          ))}
-                          {extraAssignees > 0 && (
-                            <span className="flex size-5 items-center justify-center rounded-full bg-muted text-[9px] font-bold text-muted-foreground ring-2 ring-card">
-                              +{extraAssignees}
-                            </span>
-                          )}
+                    <div className="flex items-center gap-2">
+                      <button
+                        type="button"
+                        className={cn(
+                          "flex min-h-9 min-w-0 flex-1 items-center gap-1.5 rounded-lg px-0.5 text-left text-xs transition-colors focus-visible:ring-3 focus-visible:ring-ring/20 focus-visible:outline-none",
+                          (itemHasUnassignedShare(item) && splitInteracted) ||
+                            (!item.portions &&
+                              (item.splitMode ?? "equal") !== "equal" &&
+                              !summarizeItemSplit(item).balanced)
+                            ? "text-destructive"
+                            : "text-muted-foreground hover:text-foreground",
+                        )}
+                        aria-label={`Choose who shared item ${index + 1}. Currently ${assignmentSummary(item)}`}
+                        onClick={() => setAssignmentItemKey(item.key)}
+                      >
+                        {assigned.length > 0 ? (
+                          <span className="flex shrink-0 items-center -space-x-1.5">
+                            {visibleAssignees.map((member) => (
+                              <span
+                                key={member.id}
+                                className="flex size-5 items-center justify-center rounded-full bg-secondary text-[9px] font-bold text-secondary-foreground ring-2 ring-card"
+                                title={member.displayName}
+                              >
+                                {memberInitials(member.displayName)}
+                              </span>
+                            ))}
+                            {extraAssignees > 0 && (
+                              <span className="flex size-5 items-center justify-center rounded-full bg-muted text-[9px] font-bold text-muted-foreground ring-2 ring-card">
+                                +{extraAssignees}
+                              </span>
+                            )}
+                          </span>
+                        ) : (
+                          <Users className="size-3.5 shrink-0" />
+                        )}
+                        <span className="min-w-0 font-medium break-words">
+                          {assignmentSummary(item)}
                         </span>
-                      ) : (
-                        <Users className="size-3.5 shrink-0" />
-                      )}
-                      <span className="min-w-0 flex-1 font-medium break-words">
-                        {assignmentSummary(item)}
-                      </span>
-                    </button>
+                        <ChevronRight className="size-4 shrink-0" aria-hidden="true" />
+                      </button>
+                      <div className="flex shrink-0 items-center">
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="icon-sm"
+                          className="text-muted-foreground"
+                          aria-label={`Decrease quantity for item ${index + 1}`}
+                          disabled={item.quantity <= 1}
+                          onClick={() =>
+                            updateItem(item.key, {
+                              quantity: Math.max(1, item.quantity - 1),
+                              portions: resizePortions(
+                                item,
+                                Math.max(1, item.quantity - 1),
+                              ),
+                            })
+                          }
+                        >
+                          <Minus className="size-4" />
+                        </Button>
+                        <span
+                          className="min-w-5 text-center text-xs font-semibold tabular-nums text-muted-foreground"
+                          aria-label={`Quantity ${item.quantity}`}
+                        >
+                          ×{item.quantity}
+                        </span>
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="icon-sm"
+                          className="text-muted-foreground"
+                          aria-label={`Increase quantity for item ${index + 1}`}
+                          onClick={() =>
+                            updateItem(item.key, {
+                              quantity: item.quantity + 1,
+                              portions: resizePortions(
+                                item,
+                                item.quantity + 1,
+                              ),
+                            })
+                          }
+                        >
+                          <Plus className="size-4" />
+                        </Button>
+                      </div>
+                    </div>
                   </article>
                   );
                 })}
@@ -1605,7 +1589,7 @@ export function ExpenseForm({
               onClick={addItem}
             >
               <Plus className="size-4" />
-              Add another item
+              Add item
             </Button>
           </section>
 
@@ -1666,7 +1650,7 @@ export function ExpenseForm({
                       key={percent}
                       type="button"
                       className={cn(
-                        "inline-flex h-7 items-center rounded-full border px-2.5 text-xs font-semibold transition-colors focus-visible:ring-3 focus-visible:ring-ring/20 focus-visible:outline-none",
+                        "inline-flex h-9 items-center rounded-full border px-3 text-xs font-semibold transition-colors focus-visible:ring-3 focus-visible:ring-ring/20 focus-visible:outline-none",
                         selected
                           ? "border-primary/25 bg-accent text-accent-foreground"
                           : "border-border bg-secondary text-secondary-foreground hover:bg-muted",
@@ -1690,7 +1674,7 @@ export function ExpenseForm({
                 <div className="relative w-[5.75rem]">
                   <Input
                     aria-label="Custom tip percent"
-                    className="h-7 rounded-full border-0 bg-secondary/70 pr-5 pl-2.5 text-right text-xs font-semibold tabular-nums shadow-none focus-visible:bg-secondary focus-visible:ring-0 md:text-xs"
+                    className="h-9 rounded-full border-0 bg-secondary/70 pr-6 pl-3 text-right text-xs font-semibold tabular-nums shadow-none focus-visible:bg-secondary focus-visible:ring-0 md:text-xs"
                     inputMode="decimal"
                     value={customTipPercent}
                     onChange={(event) => {
@@ -1709,7 +1693,7 @@ export function ExpenseForm({
                     }}
                     placeholder="Custom"
                   />
-                  <span className="pointer-events-none absolute inset-y-0 right-1.5 flex items-center text-[10px] text-muted-foreground">
+                  <span className="pointer-events-none absolute inset-y-0 right-2.5 flex items-center text-[10px] text-muted-foreground">
                     %
                   </span>
                 </div>
@@ -2135,7 +2119,7 @@ export function ExpenseForm({
             name="notes"
             rows={1}
             defaultValue={defaultValues?.notes}
-            placeholder="Add a note (optional)"
+            placeholder="Add a note"
             className="min-h-9 flex-1 resize-none border-0 bg-transparent px-0 py-1.5 shadow-none focus-visible:ring-0 dark:bg-transparent"
           />
         </div>
@@ -2160,9 +2144,7 @@ export function ExpenseForm({
                     setAttachedReceipt(compressedReceiptToFile(compressed));
                   } catch (receiptError) {
                     setError(
-                      receiptError instanceof Error
-                        ? receiptError.message
-                        : "Could not attach that photo.",
+                      errorMessage(receiptError, "Could not attach that photo."),
                     );
                   } finally {
                     setReceiptBusy(false);
@@ -2209,7 +2191,7 @@ export function ExpenseForm({
                 <span className="min-w-0 flex-1 text-sm">
                   {receiptBusy
                     ? "Compressing photo…"
-                    : "Attach receipt photo (optional)"}
+                    : "Attach receipt photo"}
                 </span>
                 <Plus className="size-4 shrink-0 text-muted-foreground" />
               </button>
@@ -2229,7 +2211,10 @@ export function ExpenseForm({
         )}
       >
         {error && (
-          <p className="rounded-xl bg-destructive/10 px-3 py-2 text-sm text-destructive">
+          <p
+            role="alert"
+            className="rounded-xl bg-destructive/10 px-3 py-2 text-sm text-destructive"
+          >
             {error}
           </p>
         )}

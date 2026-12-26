@@ -54,7 +54,7 @@ export default async function FriendDetailPage({
 
   return (
     <>
-      <AppShell title={name} backHref="/friends" withBottomNav>
+      <AppShell title="Friend" backHref="/friends" withBottomNav>
         <section className="mb-8 flex items-center gap-4 rounded-2xl bg-card p-5 ring-1 ring-foreground/[0.07]">
           <Avatar className="size-16 shrink-0 text-xl">
             <AvatarImage src={friend.image ?? undefined} alt="" />
@@ -122,7 +122,7 @@ export default async function FriendDetailPage({
                         )}
                       >
                         {group.netCents === 0
-                          ? "settled up"
+                          ? "Settled up"
                           : friendBalancePhrase(group)}
                       </span>
                       <ChevronRight

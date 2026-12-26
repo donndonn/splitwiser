@@ -1,3 +1,5 @@
+import { UserError } from "@/lib/action-result";
+
 export type SplitMode = "equal" | "exact" | "percent" | "shares";
 
 export type SplitInput = {
@@ -16,7 +18,7 @@ export type SplitResult = {
 export function parseAmountToCents(value: string): number {
   const trimmed = value.trim().replace(/,/g, "");
   if (!/^-?\d+(\.\d{1,2})?$/.test(trimmed)) {
-    throw new Error("Invalid amount");
+    throw new UserError("Invalid amount");
   }
   const negative = trimmed.startsWith("-");
   const [whole, frac = ""] = trimmed.replace("-", "").split(".");

@@ -4,17 +4,10 @@ import { ExpenseReadView } from "@/components/expense-read-view";
 import { ReceiptPhoto } from "@/components/receipt-photo";
 import { db } from "@/db";
 import { loadExpenseDetail } from "@/lib/expense-detail";
+import { expenseMetaLine } from "@/lib/expense-meta";
 import { formatMoney } from "@/lib/money";
 import { getSharedGroup, sharedReceiptPath } from "@/lib/share-link";
 import { sharedGroupHref } from "../../shared-href";
-
-function formatAddedOn(date: Date) {
-  return date.toLocaleDateString("en-US", {
-    month: "long",
-    day: "numeric",
-    year: "numeric",
-  });
-}
 
 /** One expense for a view-only link: items, shares, and the receipt photo. */
 export default async function SharedExpensePage({
@@ -45,7 +38,12 @@ export default async function SharedExpensePage({
       <ExpenseReadView
         description={expense.description}
         amountLabel={amountLabel}
-        addedByLine={`Added by ${nameOf(expense.createdByMemberId)} on ${formatAddedOn(expense.createdAt)}`}
+        metaLine={expenseMetaLine({
+          spentAt: expense.spentAt,
+          payerId: expense.paidByMemberId,
+          creatorId: expense.createdByMemberId,
+          creatorName: nameOf(expense.createdByMemberId),
+        })}
         payer={{ displayName: nameOf(expense.paidByMemberId), image: null }}
         shares={orderedSplits.map((split) => ({
           memberId: split.memberId,
@@ -61,7 +59,6 @@ export default async function SharedExpensePage({
             <ReceiptPhoto
               expenseId={expense.id}
               src={sharedReceiptPath(token, expense.id)}
-              caption="Receipt photo"
             />
           ) : null
         }

@@ -121,12 +121,12 @@ export function aggregateFriendNets(input: {
 /** Viewer-relative phrase for one currency net. Zero matches group rows. */
 export function friendBalancePhrase(net: CurrencyNet): string {
   if (net.netCents > 0) {
-    return `owes you ${formatMoney(net.netCents, net.currency)}`;
+    return `Owes you ${formatMoney(net.netCents, net.currency)}`;
   }
   if (net.netCents < 0) {
-    return `you owe ${formatMoney(-net.netCents, net.currency)}`;
+    return `You owe ${formatMoney(-net.netCents, net.currency)}`;
   }
-  return "settled";
+  return "Settled up";
 }
 
 export async function friendNetsForUsers(

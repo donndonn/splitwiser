@@ -17,10 +17,10 @@ import {
  * generic error page resubmits that POST; this link is a GET of the invite.
  */
 export default function JoinError({
-  reset,
+  retry,
 }: {
   error: Error & { digest?: string };
-  reset: () => void;
+  retry: () => void;
 }) {
   const pathname = usePathname();
 
@@ -30,8 +30,7 @@ export default function JoinError({
         <CardHeader>
           <CardTitle>Couldn&apos;t join</CardTitle>
           <CardDescription>
-            Something went wrong while joining this group. Go back to the
-            invite and try again.
+            Go back to the invite and try again.
           </CardDescription>
         </CardHeader>
         <CardContent className="flex flex-col gap-3">
@@ -43,7 +42,7 @@ export default function JoinError({
             variant="outline"
             className="w-full"
             size="lg"
-            onClick={() => reset()}
+            onClick={() => retry()}
           >
             Try again
           </Button>

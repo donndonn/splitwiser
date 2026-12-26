@@ -18,6 +18,7 @@ import {
   switchToAccountPhotoAction,
   uploadAvatarAction,
 } from "./actions";
+import { errorMessage, unwrap } from "@/lib/action-result";
 
 /** The profile avatar; tapping it offers upload, provider photo, or remove. */
 export function AvatarEditor({
@@ -40,7 +41,7 @@ export function AvatarEditor({
         toast.success(success);
       } catch (err) {
         toast.error(
-          err instanceof Error ? err.message : "Could not update your photo",
+          errorMessage(err, "Could not update your photo"),
         );
       }
     });
@@ -60,7 +61,7 @@ export function AvatarEditor({
           run(async () => {
             const formData = new FormData();
             formData.set(AVATAR_IMAGE_FIELD, await compressAvatarImage(file));
-            await uploadAvatarAction(formData);
+            unwrap(await uploadAvatarAction(formData));
           }, "Photo updated");
         }}
       />

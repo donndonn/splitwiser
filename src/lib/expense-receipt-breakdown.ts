@@ -16,7 +16,6 @@ export type ExpenseReceiptLine = {
 export type ExpenseReceiptAdjustment = {
   label: string;
   amountLabel: string;
-  note: string;
 };
 
 export type ExpenseReceiptPersonRollup = {
@@ -40,8 +39,6 @@ export type ItemizedReceiptBreakdown = {
 export type SimpleReceiptBreakdown = {
   kind: "simple";
   caption: string;
-  explanation: string;
-  totalLabel: string;
   shares: Array<{
     memberId: string;
     displayName: string;
@@ -60,19 +57,6 @@ const SIMPLE_CAPTIONS: Record<SplitMode, string> = {
   percent: "Split by percentage",
   shares: "Split by shares",
 };
-
-const SIMPLE_EXPLANATIONS: Record<SplitMode, string> = {
-  equal: "Total divided evenly among everyone on this expense.",
-  exact: "Each person owes the exact amount entered for them.",
-  percent: "Total allocated by each person’s percentage.",
-  shares: "Total allocated by each person’s share weight.",
-};
-
-export function itemizedSplitCaption(taxCents: number, tipCents: number) {
-  return taxCents > 0 || tipCents > 0
-    ? "Split by item, with tax and tip shared by item totals"
-    : "Split by item";
-}
 
 export function buildItemizedReceiptBreakdown(input: {
   currency: string;
@@ -101,14 +85,12 @@ export function buildItemizedReceiptBreakdown(input: {
     adjustments.push({
       label: "Tax",
       amountLabel: money(input.taxCents),
-      note: "Shared by item totals",
     });
   }
   if (input.tipCents > 0) {
     adjustments.push({
       label: "Tip",
       amountLabel: money(input.tipCents),
-      note: "Shared by item totals",
     });
   }
 
@@ -126,7 +108,7 @@ export function buildItemizedReceiptBreakdown(input: {
 
   return {
     kind: "itemized",
-    caption: itemizedSplitCaption(input.taxCents, input.tipCents),
+    caption: "Split by item",
     lines: input.items.map((item, index) => ({
       description: item.description.trim(),
       quantity: item.quantity,
@@ -207,21 +189,9 @@ export function buildSimpleReceiptBreakdown(input: {
   }>;
 }): SimpleReceiptBreakdown {
   const money = (cents: number) => formatMoney(cents, input.currency);
-  const people = input.shares.length;
-
-  let explanation = SIMPLE_EXPLANATIONS[input.splitMode];
-  if (input.splitMode === "equal" && people > 0) {
-    const baseShareCents = Math.floor(input.amountCents / people);
-    explanation = `${money(input.amountCents)} ÷ ${people} ${
-      people === 1 ? "person" : "people"
-    } ≈ ${money(baseShareCents)} each (cents rounded so shares sum to the total).`;
-  }
-
   return {
     kind: "simple",
     caption: SIMPLE_CAPTIONS[input.splitMode],
-    explanation,
-    totalLabel: money(input.amountCents),
     shares: input.shares.map((share) => {
       let detail: string | undefined;
       if (input.splitMode === "percent") {

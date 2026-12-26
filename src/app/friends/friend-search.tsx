@@ -1,8 +1,7 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useState, useTransition, type ReactNode } from "react";
 import Link from "next/link";
-import { UserPlus } from "lucide-react";
 import { toast } from "sonner";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
@@ -19,24 +18,23 @@ import type { SearchHit } from "@/lib/friends";
 import { cn } from "@/lib/utils";
 import { sendFriendRequestAction } from "./actions";
 import { searchFriendsAction } from "./search-action";
+import { errorMessage, unwrap } from "@/lib/action-result";
 
-export function FriendSearch({ hasUsername }: { hasUsername: boolean }) {
+export function FriendSearch({
+  hasUsername,
+  children,
+}: {
+  hasUsername: boolean;
+  /** The button that opens the search. */
+  children: ReactNode;
+}) {
   const [pending, startTransition] = useTransition();
   const [query, setQuery] = useState("");
   const [result, setResult] = useState<SearchHit | null | undefined>(undefined);
 
   return (
     <Sheet>
-      <SheetTrigger asChild>
-        <Button
-          type="button"
-          variant="ghost"
-          size="icon"
-          aria-label="Find friends"
-        >
-          <UserPlus className="size-5" />
-        </Button>
-      </SheetTrigger>
+      <SheetTrigger asChild>{children}</SheetTrigger>
       {/* Top sheet: a bottom sheet sits under the iOS keyboard, which does
           not resize the layout viewport. */}
       <SheetContent
@@ -69,11 +67,8 @@ export function FriendSearch({ hasUsername }: { hasUsername: boolean }) {
               try {
                 const hit = await searchFriendsAction(q);
                 setResult(hit);
-                if (!hit) toast.message("No user found");
               } catch (err) {
-                toast.error(
-                  err instanceof Error ? err.message : "Search failed",
-                );
+                toast.error(errorMessage(err, "Search failed"));
               }
             });
           }}
@@ -84,18 +79,24 @@ export function FriendSearch({ hasUsername }: { hasUsername: boolean }) {
               setQuery(e.target.value);
               setResult(undefined);
             }}
-            placeholder="email, phone, or @username"
+            placeholder="Email, phone, or @username"
             autoComplete="off"
             autoCapitalize="off"
             autoCorrect="off"
             spellCheck={false}
             enterKeyHint="search"
-            aria-label="email, phone, or @username"
+            aria-label="Email, phone, or @username"
           />
           <Button type="submit" loading={pending} variant="secondary">
             Search
           </Button>
         </form>
+
+        {result === null ? (
+          <p role="status" className="px-4 text-sm text-muted-foreground">
+            No user found
+          </p>
+        ) : null}
 
         {result && (
           <div className="mx-4 flex items-center gap-3 rounded-lg border px-3 py-2">
@@ -124,7 +125,7 @@ export function FriendSearch({ hasUsername }: { hasUsername: boolean }) {
                 onClick={() => {
                   startTransition(async () => {
                     try {
-                      await sendFriendRequestAction(result.id);
+                      unwrap(await sendFriendRequestAction(result.id));
                       if (result.status === "incoming") {
                         toast.success("Friend request accepted");
                         setResult({ ...result, status: "friends" });
@@ -133,9 +134,7 @@ export function FriendSearch({ hasUsername }: { hasUsername: boolean }) {
                         setResult({ ...result, status: "outgoing" });
                       }
                     } catch (err) {
-                      toast.error(
-                        err instanceof Error ? err.message : "Could not send",
-                      );
+                      toast.error(errorMessage(err, "Could not send"));
                     }
                   });
                 }}

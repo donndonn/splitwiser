@@ -11,10 +11,7 @@ export default async function AllActivityPage() {
   return (
     <>
       <AppShell title="Activity" withBottomNav>
-        <ActivityFeed
-          items={items}
-          emptyDescription="Expenses, comments, and payments from all your groups will show up here."
-        />
+        <ActivityFeed items={items} />
       </AppShell>
       <AppBottomNav />
     </>

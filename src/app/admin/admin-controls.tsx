@@ -16,15 +16,12 @@ import {
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { errorMessage } from "@/lib/action-result";
 import {
   deleteStalePendingUsersAction,
   revokeInviteAction,
   setMaxUsersAction,
 } from "./actions";
-
-function errorMessage(err: unknown, fallback: string) {
-  return err instanceof Error ? err.message : fallback;
-}
 
 export function MaxUsersForm({
   maxUsers,

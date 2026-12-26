@@ -1,3 +1,5 @@
+import { UserError } from "@/lib/action-result";
+
 export const AVATAR_IMAGE_FIELD = "avatarImage";
 
 /** Join form checkbox: keep the sign-in provider's photo (on by default). */
@@ -58,14 +60,14 @@ export function readAvatarImageFromFormData(
 ): AvatarImageUpload {
   const value = formData.get(AVATAR_IMAGE_FIELD);
   if (!(value instanceof Blob) || value.size === 0) {
-    throw new Error("Choose a photo to upload.");
+    throw new UserError("Choose a photo to upload.");
   }
   if (value.size > MAX_AVATAR_IMAGE_BYTES) {
-    throw new Error("That photo is too large. Try another one.");
+    throw new UserError("That photo is too large. Try another one.");
   }
   const contentType = (value.type || "image/jpeg").toLowerCase();
   if (!isAvatarImageMimeType(contentType)) {
-    throw new Error("Use a JPEG, PNG, or WebP photo.");
+    throw new UserError("Use a JPEG, PNG, or WebP photo.");
   }
   const file =
     value instanceof File

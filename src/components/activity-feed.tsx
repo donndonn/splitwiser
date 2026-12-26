@@ -2,6 +2,7 @@ import Link from "next/link";
 import {
   ArrowLeftRight,
   Banknote,
+  ChevronRight,
   MessageCircle,
   PenLine,
   Pencil,
@@ -14,14 +15,9 @@ import {
 } from "lucide-react";
 import { restoreExpenseAction } from "@/app/g/[id]/expenses/actions";
 import { ActivityTime } from "@/components/activity-time";
+import { SubmitButton } from "@/components/submit-button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import { Card, CardHeader, CardTitle } from "@/components/ui/card";
 import type { ActivityKind } from "@/lib/activity";
 import type { ActivityFeedItem } from "@/lib/activity-feed";
 import { cn, groupedListClass } from "@/lib/utils";
@@ -134,9 +130,9 @@ function ActivityRow({ item }: { item: ActivityFeedItem }) {
       )}
       className="mt-2 pl-14"
     >
-      <Button type="submit" size="sm" variant="outline">
+      <SubmitButton size="sm" variant="outline">
         Restore
-      </Button>
+      </SubmitButton>
     </form>
   ) : null;
 
@@ -147,9 +143,13 @@ function ActivityRow({ item }: { item: ActivityFeedItem }) {
       {rowHref ? (
         <Link
           href={rowHref}
-          className="block px-4 py-3 transition-colors hover:bg-muted/50"
+          className="flex items-center gap-3 px-4 py-3 transition-colors hover:bg-muted/50"
         >
-          {content}
+          <div className="min-w-0 flex-1">{content}</div>
+          <ChevronRight
+            className="size-4 shrink-0 text-muted-foreground"
+            aria-hidden="true"
+          />
         </Link>
       ) : (
         <div className="px-4 py-3">
@@ -161,19 +161,12 @@ function ActivityRow({ item }: { item: ActivityFeedItem }) {
   );
 }
 
-export function ActivityFeed({
-  items,
-  emptyDescription,
-}: {
-  items: ActivityFeedItem[];
-  emptyDescription: string;
-}) {
+export function ActivityFeed({ items }: { items: ActivityFeedItem[] }) {
   if (items.length === 0) {
     return (
       <Card>
         <CardHeader>
           <CardTitle>No activity yet</CardTitle>
-          <CardDescription>{emptyDescription}</CardDescription>
         </CardHeader>
       </Card>
     );

@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  memberBalanceLabel,
   memberLabel,
   paymentActionLabel,
   rowIdForSuggestion,
@@ -52,5 +53,15 @@ describe("rowIdForSuggestion", () => {
         "you",
       ),
     ).toBe("alex");
+  });
+});
+
+describe("memberBalanceLabel", () => {
+  it("speaks to the viewer on their own row and about everyone else", () => {
+    expect(memberBalanceLabel(1250, "USD", true)).toBe("You're owed $12.50");
+    expect(memberBalanceLabel(-1250, "USD", true)).toBe("You owe $12.50");
+    expect(memberBalanceLabel(1250, "USD")).toBe("Is owed $12.50");
+    expect(memberBalanceLabel(-1250, "USD")).toBe("Owes $12.50");
+    expect(memberBalanceLabel(0, "USD", true)).toBe("Settled up");
   });
 });

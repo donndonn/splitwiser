@@ -1,3 +1,5 @@
+import { UserError } from "@/lib/action-result";
+
 /** Avatars render at most ~56px, so 512px covers any screen density. */
 export const AVATAR_EDGE_PX = 512;
 
@@ -25,7 +27,7 @@ function loadImageFromFile(file: File): Promise<HTMLImageElement> {
  */
 export async function compressAvatarImage(file: File): Promise<File> {
   if (!file.type.startsWith("image/")) {
-    throw new Error("Choose a photo.");
+    throw new UserError("Choose a photo.");
   }
   const image = await loadImageFromFile(file);
   const width = image.naturalWidth || image.width;
@@ -38,7 +40,7 @@ export async function compressAvatarImage(file: File): Promise<File> {
   canvas.height = edge;
   const ctx = canvas.getContext("2d");
   if (!ctx) {
-    throw new Error("Could not prepare that photo. Try another one.");
+    throw new UserError("Could not prepare that photo. Try another one.");
   }
   ctx.drawImage(
     image,
@@ -56,7 +58,7 @@ export async function compressAvatarImage(file: File): Promise<File> {
     canvas.toBlob(resolve, "image/jpeg", AVATAR_QUALITY),
   );
   if (!blob) {
-    throw new Error("Could not prepare that photo. Try another one.");
+    throw new UserError("Could not prepare that photo. Try another one.");
   }
   return new File([blob], "avatar.jpg", { type: "image/jpeg" });
 }

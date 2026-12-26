@@ -14,7 +14,7 @@ const OPEN_RATIO = 0.4;
 
 type SwipeableRowProps = {
   children: ReactNode;
-  /** Tap navigates here. Omit for rows that only reveal an action. */
+  /** Tap navigates here. Without it, a tap reveals the action. */
   href?: string;
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -147,6 +147,8 @@ export function SwipeableRow({
         snapTo(false);
       } else if (href) {
         router.push(href);
+      } else {
+        snapTo(true);
       }
       return;
     }
@@ -167,6 +169,8 @@ export function SwipeableRow({
       snapTo(false);
     } else if (href) {
       router.push(href);
+    } else {
+      snapTo(true);
     }
   }
 
@@ -186,7 +190,22 @@ export function SwipeableRow({
       {children}
     </Link>
   ) : (
-    children
+    // Without a link, a tap reveals the action, so it isn't swipe-only.
+    <button
+      type="button"
+      className="block w-full text-left transition-colors hover:bg-muted/40 focus-visible:bg-muted/40 focus-visible:outline-none"
+      aria-expanded={open}
+      onClick={() => {
+        // Pointer taps were handled on pointerup; this is for the keyboard.
+        if (suppressClick.current) {
+          suppressClick.current = false;
+          return;
+        }
+        snapTo(!open);
+      }}
+    >
+      {children}
+    </button>
   );
 
   return (

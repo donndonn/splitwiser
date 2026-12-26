@@ -20,10 +20,12 @@ import {
 } from "@/components/ui/sheet";
 import { inviteUrl, shareOrCopyInvite } from "@/lib/share-invite";
 import { cn } from "@/lib/utils";
+import { errorMessage, unwrap } from "@/lib/action-result";
 
 export type AddPersonFriend = {
   id: string;
   displayName: string;
+  username: string | null;
   email: string | null;
   image: string | null;
 };
@@ -62,13 +64,13 @@ export function AddPersonPanel({
   function addFriend(friend: AddPersonFriend) {
     startTransition(async () => {
       try {
-        const member = await addFriendAsMemberAction(groupId, friend.id);
+        const member = unwrap(await addFriendAsMemberAction(groupId, friend.id));
         setAddedIds((ids) => [...ids, friend.id]);
         onAdded(member);
         toast.success(`Added ${member.displayName}`);
         onDone();
       } catch (err) {
-        toast.error(err instanceof Error ? err.message : "Could not add friend");
+        toast.error(errorMessage(err, "Could not add friend"));
       }
     });
   }
@@ -78,12 +80,12 @@ export function AddPersonPanel({
     const formData = new FormData(event.currentTarget);
     startTransition(async () => {
       try {
-        const member = await addPlaceholderAction(groupId, formData);
+        const member = unwrap(await addPlaceholderAction(groupId, formData));
         setName("");
         onAdded(member);
         setInvitee(member);
       } catch (err) {
-        toast.error(err instanceof Error ? err.message : "Could not add person");
+        toast.error(errorMessage(err, "Could not add person"));
       }
     });
   }
@@ -104,7 +106,7 @@ export function AddPersonPanel({
         onDone();
       } catch (err) {
         toast.error(
-          err instanceof Error ? err.message : "Could not share invite link",
+          errorMessage(err, "Could not share invite link"),
         );
       }
     });
@@ -160,9 +162,9 @@ export function AddPersonPanel({
                   <p className="truncate text-sm font-medium">
                     {friend.displayName}
                   </p>
-                  {friend.email ? (
+                  {friend.username || friend.email ? (
                     <p className="truncate text-xs text-muted-foreground">
-                      {friend.email}
+                      {friend.username ? `@${friend.username}` : friend.email}
                     </p>
                   ) : null}
                 </div>

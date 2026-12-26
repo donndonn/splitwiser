@@ -28,6 +28,7 @@ import {
   MAX_EXPENSE_TEXT_LENGTH,
   type ParsedExpenseDefaults,
 } from "@/lib/ai/parse-expense-text";
+import type { ActionResult } from "@/lib/action-result";
 import { cn } from "@/lib/utils";
 
 type Props = {
@@ -39,7 +40,7 @@ type Props = {
   canAddPeople: boolean;
   /** Friends not yet in the group. */
   friends: AddPersonFriend[];
-  action: (formData: FormData) => Promise<void>;
+  action: (formData: FormData) => Promise<ActionResult>;
 };
 
 type Step = "describe" | "form";
