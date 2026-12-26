@@ -3,6 +3,7 @@ import {
   MAX_RECEIPT_IMAGE_BYTES,
   type ReceiptImageMimeType,
 } from "@/lib/ai/parse-receipt-image";
+import { UserError } from "@/lib/action-result";
 
 export const RECEIPT_IMAGE_FIELD = "receiptImage";
 
@@ -55,13 +56,13 @@ export function readReceiptImageFromFormData(
   }
   if (value.size === 0) return null;
   if (value.size > MAX_RECEIPT_IMAGE_BYTES) {
-    throw new Error(
+    throw new UserError(
       "That photo is still too large. Try a closer crop of the receipt.",
     );
   }
   const contentType = (value.type || "image/jpeg").toLowerCase();
   if (!isReceiptImageMimeType(contentType)) {
-    throw new Error("Use a JPEG, PNG, or WebP photo of the receipt.");
+    throw new UserError("Use a JPEG, PNG, or WebP photo of the receipt.");
   }
   const file =
     value instanceof File

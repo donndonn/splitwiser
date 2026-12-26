@@ -14,13 +14,13 @@ function signInErrorMessage(error: string | undefined): string | null {
     case undefined:
       return null;
     case "invite_required":
-      return "No Splitwiser account was found. New users need a group invitation link to sign up — ask someone in your group to share one.";
+      return "No account found. Ask someone in your group for an invitation link.";
     case "invite_unavailable":
       return "That invitation is no longer valid. Ask a group admin for a new link.";
     case "full":
-      return "Splitwiser is currently full and isn't accepting new accounts. Existing users can still sign in.";
+      return "Splitwiser is full right now. Existing accounts can still sign in.";
     case "closed":
-      return "Splitwiser isn't accepting new accounts right now. Existing users can still sign in.";
+      return "New accounts are paused. Existing accounts can still sign in.";
     default:
       return "Sign-in didn't complete. Please try again.";
   }

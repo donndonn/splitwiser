@@ -9,6 +9,7 @@ import { db } from "@/db";
 import { users } from "@/db/schema";
 import { requireUser } from "@/lib/auth-guards";
 import { displayNameForUser, listFriends } from "@/lib/friends";
+import { cn, groupedListClass } from "@/lib/utils";
 import { createGroupAction } from "./actions";
 
 const CURRENCIES = ["USD", "CAD", "EUR", "GBP", "AUD", "JPY", "TWD", "HKD"];
@@ -62,7 +63,7 @@ export default async function NewGroupPage() {
         </div>
 
         <div className="space-y-3">
-          <Label>Add friends</Label>
+          <p className="text-sm font-medium">Add friends</p>
           {friends.length === 0 ? (
             <p className="text-sm text-muted-foreground">
               No friends yet.{" "}
@@ -72,22 +73,22 @@ export default async function NewGroupPage() {
               .
             </p>
           ) : (
-            <ul className="space-y-2 rounded-xl border p-3">
+            <ul className={cn(groupedListClass, "divide-y divide-border")}>
               {friends.map((friend) => (
                 <li key={friend.id}>
-                  <label className="flex cursor-pointer items-center gap-3">
+                  <label className="flex min-h-14 cursor-pointer items-center gap-3 px-4 py-2 transition-colors hover:bg-muted/40">
                     <input
                       type="checkbox"
                       name="friendIds"
                       value={friend.id}
-                      className="size-4 rounded border-input"
+                      className="size-5 shrink-0 accent-primary"
                     />
                     <span className="min-w-0 flex-1">
                       <span className="block truncate text-sm font-medium">
                         {friend.displayName}
                       </span>
                       <span className="block truncate text-xs text-muted-foreground">
-                        {friend.email}
+                        {friend.username ? `@${friend.username}` : friend.email}
                       </span>
                     </span>
                   </label>

@@ -10,6 +10,11 @@ import { areFriends, displayNameForUser } from "@/lib/friends";
 import { changeGroupInviteLink, type InviteLinkChange } from "@/lib/invites";
 import { linkPlaceholderToUser } from "@/lib/placeholder-links";
 import { changeGroupShareLink, type ShareLinkChange } from "@/lib/share-link";
+import {
+  UserError,
+  actionResult,
+  type ActionResult,
+} from "@/lib/action-result";
 
 /**
  * Create (or reuse), reset, or disable the group's single invitation link.
@@ -67,7 +72,7 @@ async function assertNameFree(groupId: string, displayName: string) {
     .limit(1);
 
   if (nameTaken) {
-    throw new Error(
+    throw new UserError(
       `Someone in this group is already named "${displayName}". Rename them first, then try again.`,
     );
   }
@@ -85,10 +90,17 @@ function revalidateMemberPaths(groupId: string) {
 export async function addPlaceholderAction(
   groupId: string,
   formData: FormData,
+): Promise<ActionResult<AddedMember>> {
+  return actionResult(() => addPlaceholder(groupId, formData));
+}
+
+async function addPlaceholder(
+  groupId: string,
+  formData: FormData,
 ): Promise<AddedMember> {
   const { member: actor } = await requireAdmin(groupId);
   const displayName = String(formData.get("displayName") ?? "").trim();
-  if (!displayName) throw new Error("Name is required");
+  if (!displayName) throw new UserError("Name is required");
 
   await assertNameFree(groupId, displayName);
 
@@ -120,22 +132,21 @@ export async function addPlaceholderAction(
   return added;
 }
 
-/** `<form action>` wrapper; forms need a void result. */
-export async function addPlaceholderFormAction(
+export async function addFriendAsMemberAction(
   groupId: string,
-  formData: FormData,
-): Promise<void> {
-  await addPlaceholderAction(groupId, formData);
+  friendUserId: string,
+): Promise<ActionResult<AddedMember>> {
+  return actionResult(() => addFriendAsMember(groupId, friendUserId));
 }
 
-export async function addFriendAsMemberAction(
+async function addFriendAsMember(
   groupId: string,
   friendUserId: string,
 ): Promise<AddedMember> {
   const { user, member: actor } = await requireAdmin(groupId);
 
   if (!(await areFriends(user.id, friendUserId))) {
-    throw new Error("That person is not your friend");
+    throw new UserError("That person is not your friend");
   }
 
   const [existing] = await db
@@ -147,7 +158,7 @@ export async function addFriendAsMemberAction(
     .limit(1);
 
   if (existing) {
-    throw new Error("They are already in this group");
+    throw new UserError("They are already in this group");
   }
 
   const [friend] = await db
@@ -157,7 +168,7 @@ export async function addFriendAsMemberAction(
     .limit(1);
 
   if (!friend || friend.onboardingCompletedAt == null) {
-    throw new Error("User not found");
+    throw new UserError("User not found");
   }
 
   const displayName = displayNameForUser(friend);
@@ -199,6 +210,14 @@ export async function linkPlaceholderAction(
   groupId: string,
   memberId: string,
   targetUserId: string,
+): Promise<ActionResult<AddedMember>> {
+  return actionResult(() => linkPlaceholder(groupId, memberId, targetUserId));
+}
+
+async function linkPlaceholder(
+  groupId: string,
+  memberId: string,
+  targetUserId: string,
 ): Promise<AddedMember> {
   const { user, member: actor } = await requireAdmin(groupId);
   const { displayName } = await linkPlaceholderToUser(db, {
@@ -219,10 +238,18 @@ export async function renameMemberAction(
   groupId: string,
   memberId: string,
   formData: FormData,
+): Promise<ActionResult> {
+  return actionResult(() => renameMember(groupId, memberId, formData));
+}
+
+async function renameMember(
+  groupId: string,
+  memberId: string,
+  formData: FormData,
 ) {
   const { member: actor } = await requireMember(groupId);
   const displayName = String(formData.get("displayName") ?? "").trim();
-  if (!displayName) throw new Error("Name is required");
+  if (!displayName) throw new UserError("Name is required");
 
   if (!actor.isAdmin && actor.id !== memberId) {
     throw new Error("Not allowed");
@@ -236,11 +263,15 @@ export async function renameMemberAction(
   revalidatePath(`/g/${groupId}/members`);
 }
 
-export async function removeMemberAction(groupId: string, memberId: string) {
+export async function removeMemberAction(groupId: string, memberId: string): Promise<ActionResult> {
+  return actionResult(() => removeMember(groupId, memberId));
+}
+
+async function removeMember(groupId: string, memberId: string) {
   const { member: actor } = await requireAdmin(groupId);
 
   if (actor.id === memberId) {
-    throw new Error("You cannot remove yourself");
+    throw new UserError("You cannot remove yourself");
   }
 
   const [target] = await db
@@ -263,7 +294,7 @@ export async function removeMemberAction(groupId: string, memberId: string) {
         ),
       );
     if (otherAdmins.length === 0) {
-      throw new Error("Cannot remove the last admin");
+      throw new UserError("Cannot remove the last admin");
     }
   }
 

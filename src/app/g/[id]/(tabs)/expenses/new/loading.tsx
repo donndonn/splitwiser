@@ -2,7 +2,7 @@ import { Bone, PageSkeleton } from "@/components/skeletons";
 
 export default function NewExpenseLoading() {
   return (
-    <PageSkeleton>
+    <PageSkeleton title="Add expense">
       <Bone className="mb-2 h-5 w-20" />
       <div className="mb-4 flex gap-2">
         <Bone className="h-9 w-20 rounded-full" />

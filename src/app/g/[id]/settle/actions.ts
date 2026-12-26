@@ -12,21 +12,30 @@ import {
   getGroupActivityWatermark,
   getGroupSettleView,
 } from "@/lib/settle-marker-store";
+import {
+  UserError,
+  actionResult,
+  type ActionResult,
+} from "@/lib/action-result";
 
 function revalidateSettlePaths(groupId: string) {
   revalidatePath(`/g/${groupId}`);
   revalidatePath(`/g/${groupId}/balances`);
 }
 
-export async function markGroupSettledAction(groupId: string) {
+export async function markGroupSettledAction(groupId: string): Promise<ActionResult> {
+  return actionResult(() => markGroupSettled(groupId));
+}
+
+async function markGroupSettled(groupId: string) {
   const { member } = await requireMember(groupId);
   const view = await getGroupSettleView(groupId, member.id);
 
   if (!view.fullySettled) {
-    throw new Error("Everyone needs to be settled up first");
+    throw new UserError("Everyone needs to be settled up first");
   }
   if (view.openPeriodExpenseCount === 0) {
-    throw new Error("There are no expenses to mark as settled");
+    throw new UserError("There are no expenses to mark as settled");
   }
 
   const settledAt = new Date();

@@ -26,6 +26,7 @@ import {
 import { viewerExpenseShare } from "@/lib/expense-row";
 import { formatMoney } from "@/lib/money";
 import { cn, groupedListClass } from "@/lib/utils";
+import { errorMessage } from "@/lib/action-result";
 
 export type RecentExpenseItem = {
   id: string;
@@ -152,9 +153,7 @@ export function RecentExpensesList({
                   await restoreExpenseAction(groupId, target.id);
                 } catch (err) {
                   toast.error(
-                    err instanceof Error
-                      ? err.message
-                      : "Could not restore expense",
+                    errorMessage(err, "Could not restore expense"),
                   );
                 }
               });
@@ -163,7 +162,7 @@ export function RecentExpensesList({
         });
       } catch (err) {
         toast.error(
-          err instanceof Error ? err.message : "Could not delete expense",
+          errorMessage(err, "Could not delete expense"),
         );
       }
     });

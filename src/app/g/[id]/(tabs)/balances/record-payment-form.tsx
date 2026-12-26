@@ -1,14 +1,30 @@
 "use client";
 
-import { useTransition } from "react";
+import { useState, useTransition } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { NativeSelect } from "@/components/ui/native-select";
+import { parseAmountToCents } from "@/lib/money";
 import { recordSettlementAction } from "./actions";
+import { errorMessage, unwrap } from "@/lib/action-result";
 
 type MemberOption = { id: string; displayName: string };
+
+/** In a group of two, the other person is the only choice. */
+function onlyOther(members: MemberOption[], id: string) {
+  const others = members.filter((m) => m.id !== id);
+  return id && others.length === 1 ? others[0].id : "";
+}
+
+function isPositiveAmount(value: string) {
+  try {
+    return parseAmountToCents(value) > 0;
+  } catch {
+    return false;
+  }
+}
 
 export function RecordPaymentForm({
   groupId,
@@ -26,7 +42,18 @@ export function RecordPaymentForm({
   onSuccess?: () => void;
 }) {
   const [pending, startTransition] = useTransition();
-  const defaultFrom = defaults?.fromMemberId ?? currentMemberId;
+  const [fromId, setFromId] = useState(
+    defaults?.fromMemberId ?? currentMemberId ?? "",
+  );
+  const [toId, setToId] = useState(
+    defaults?.toMemberId ?? onlyOther(members, fromId),
+  );
+  const [amountError, setAmountError] = useState<string | null>(null);
+
+  function changeFrom(id: string) {
+    setFromId(id);
+    if (!toId || toId === id) setToId(onlyOther(members, id));
+  }
 
   return (
     <form
@@ -35,16 +62,17 @@ export function RecordPaymentForm({
         e.preventDefault();
         const form = e.currentTarget;
         const fd = new FormData(form);
+        if (!isPositiveAmount(String(fd.get("amount") ?? ""))) {
+          setAmountError("Enter an amount like 12.50.");
+          return;
+        }
         startTransition(async () => {
           try {
-            await recordSettlementAction(groupId, fd);
+            unwrap(await recordSettlementAction(groupId, fd));
             toast.success("Payment recorded");
-            form.reset();
             onSuccess?.();
           } catch (err) {
-            toast.error(
-              err instanceof Error ? err.message : "Could not record payment",
-            );
+            toast.error(errorMessage(err, "Could not record payment"));
           }
         });
       }}
@@ -55,7 +83,8 @@ export function RecordPaymentForm({
           <NativeSelect
             id="fromMemberId"
             name="fromMemberId"
-            defaultValue={defaultFrom}
+            value={fromId}
+            onChange={(e) => changeFrom(e.target.value)}
             required
           >
             <option value="">Who paid</option>
@@ -72,16 +101,19 @@ export function RecordPaymentForm({
           <NativeSelect
             id="toMemberId"
             name="toMemberId"
-            defaultValue={defaults?.toMemberId}
+            value={toId}
+            onChange={(e) => setToId(e.target.value)}
             required
           >
             <option value="">Who received</option>
-            {members.map((m) => (
-              <option key={m.id} value={m.id}>
-                {m.displayName}
-                {m.id === currentMemberId ? " (you)" : ""}
-              </option>
-            ))}
+            {members
+              .filter((m) => m.id !== fromId)
+              .map((m) => (
+                <option key={m.id} value={m.id}>
+                  {m.displayName}
+                  {m.id === currentMemberId ? " (you)" : ""}
+                </option>
+              ))}
           </NativeSelect>
         </div>
       </div>
@@ -94,7 +126,19 @@ export function RecordPaymentForm({
           required
           defaultValue={defaults?.amount}
           placeholder="0.00"
+          aria-invalid={amountError ? true : undefined}
+          aria-describedby={amountError ? "amount-error" : undefined}
+          onChange={() => setAmountError(null)}
         />
+        {amountError ? (
+          <p
+            id="amount-error"
+            role="alert"
+            className="text-sm text-destructive"
+          >
+            {amountError}
+          </p>
+        ) : null}
       </div>
       <div className="space-y-1.5">
         <Label htmlFor="note">Note (optional)</Label>

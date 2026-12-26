@@ -197,19 +197,19 @@ describe("aggregateFriendNets", () => {
 describe("friendBalancePhrase", () => {
   it("says owes you when the friend should pay", () => {
     expect(friendBalancePhrase({ currency: "USD", netCents: 1050 })).toBe(
-      "owes you $10.50",
+      "Owes you $10.50",
     );
   });
 
   it("says you owe when the viewer should pay", () => {
     expect(friendBalancePhrase({ currency: "EUR", netCents: -200 })).toBe(
-      "you owe €2.00",
+      "You owe €2.00",
     );
   });
 
   it("says settled at zero", () => {
     expect(friendBalancePhrase({ currency: "USD", netCents: 0 })).toBe(
-      "settled",
+      "Settled up",
     );
   });
 });

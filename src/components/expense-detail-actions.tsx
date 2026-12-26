@@ -26,6 +26,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { errorMessage } from "@/lib/action-result";
 
 export function ExpenseDetailActions({
   groupId,
@@ -57,11 +58,7 @@ export function ExpenseDetailActions({
                   router.push(`/g/${groupId}`);
                   router.refresh();
                 } catch (err) {
-                  toast.error(
-                    err instanceof Error
-                      ? err.message
-                      : "Could not restore expense",
-                  );
+                  toast.error(errorMessage(err, "Could not restore expense"));
                 }
               });
             },
@@ -69,9 +66,7 @@ export function ExpenseDetailActions({
         });
         router.push(`/g/${groupId}`);
       } catch (err) {
-        toast.error(
-          err instanceof Error ? err.message : "Could not delete expense",
-        );
+        toast.error(errorMessage(err, "Could not delete expense"));
       }
     });
   }

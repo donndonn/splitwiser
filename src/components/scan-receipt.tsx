@@ -28,13 +28,14 @@ import type {
   ReceiptDraft,
   ReceiptParseMode,
 } from "@/lib/ai/parse-receipt-image";
+import { errorMessage, type ActionResult } from "@/lib/action-result";
 
 type Props = {
   groupId: string;
   members: MemberOption[];
   currency: string;
   defaultPaidById: string;
-  action: (formData: FormData) => Promise<void>;
+  action: (formData: FormData) => Promise<ActionResult>;
 };
 
 type Step = "capture" | "choose" | "form";
@@ -86,7 +87,7 @@ export function ScanReceipt({
         setStep("choose");
       } catch (err) {
         toast.error(
-          err instanceof Error ? err.message : "Could not process that photo.",
+          errorMessage(err, "Could not process that photo."),
         );
         setPreviewUrl(null);
         setReceiptFile(null);

@@ -34,7 +34,7 @@ export default async function SharedGroupPage({
               You&apos;re invited to join
             </CardTitle>
             <CardDescription>
-              Join to add expenses and settle up. You can look around first.
+              Join to add expenses and settle up.
             </CardDescription>
             <Button asChild className="mt-2 w-full">
               <Link href={`/join/${encodeURIComponent(token)}`}>
@@ -46,7 +46,7 @@ export default async function SharedGroupPage({
       ) : (
         <p className="mb-4 flex items-center justify-center gap-1.5 text-xs text-muted-foreground">
           <Eye className="size-3.5" aria-hidden />
-          View-only link. Nothing here can be changed.
+          View only
         </p>
       )}
 
@@ -58,8 +58,7 @@ export default async function SharedGroupPage({
 
       {canJoin ? null : (
         <p className="mt-8 text-center text-xs text-muted-foreground">
-          Want to add expenses yourself? Ask the group admin for an invite to
-          Splitwiser.
+          To add expenses, ask a group admin for an invite.
         </p>
       )}
     </AppShell>

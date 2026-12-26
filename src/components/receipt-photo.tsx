@@ -6,13 +6,11 @@ type ReceiptSource = {
   expenseId: string;
   /** Image URL. Defaults to the member-only receipt route. */
   src?: string;
-  caption?: string;
 };
 
 function ReceiptFigure({
   expenseId,
   src,
-  caption,
   className,
 }: ReceiptSource & { className?: string }) {
   return (
@@ -24,11 +22,6 @@ function ReceiptFigure({
         alt="Receipt"
         className="mx-auto max-h-80 w-full rounded-xl bg-muted object-contain"
       />
-      {caption ? (
-        <figcaption className="mt-2 text-xs text-muted-foreground">
-          {caption}
-        </figcaption>
-      ) : null}
     </figure>
   );
 }

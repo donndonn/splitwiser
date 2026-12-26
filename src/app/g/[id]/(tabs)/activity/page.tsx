@@ -14,10 +14,7 @@ export default async function ActivityPage({
 
   return (
     <AppShell title="Activity" backHref={`/g/${id}`}>
-      <ActivityFeed
-        items={items}
-        emptyDescription="Expense changes, comments, payments, and membership updates will show up here."
-      />
+      <ActivityFeed items={items} />
     </AppShell>
   );
 }

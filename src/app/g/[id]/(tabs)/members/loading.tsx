@@ -2,7 +2,7 @@ import { Bone, ListSkeleton, PageSkeleton } from "@/components/skeletons";
 
 export default function MembersLoading() {
   return (
-    <PageSkeleton>
+    <PageSkeleton title="Members">
       <ListSkeleton rows={4}>
         <div className="flex h-[3.75rem] items-center gap-2.5 px-4">
           <Bone className="size-6 rounded-full" />

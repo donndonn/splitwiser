@@ -108,7 +108,9 @@ export default async function GroupDashboardPage({
                 ? `You're owed ${formatMoney(net, group.currency)}`
                 : `You owe ${formatMoney(-net, group.currency)}`}
           </CardTitle>
-          <p className="text-sm text-muted-foreground">{balanceContext}</p>
+          {net !== 0 ? (
+            <p className="text-sm text-muted-foreground">{balanceContext}</p>
+          ) : null}
           {net !== 0 ? (
             <CardAction className="row-span-3 self-center">
               <Button asChild size="sm">

@@ -12,20 +12,13 @@ import { expenseComments, groups } from "@/db/schema";
 import { requireMember } from "@/lib/auth-guards";
 import { canDeleteComment } from "@/lib/expense-comments";
 import { loadExpenseDetail } from "@/lib/expense-detail";
+import { expenseMetaLine } from "@/lib/expense-meta";
 import { formatCents, formatMoney } from "@/lib/money";
 import { attachReceiptAction, updateExpenseAction } from "../actions";
 import {
   addExpenseCommentAction,
   deleteExpenseCommentAction,
 } from "../comment-actions";
-
-function formatAddedOn(date: Date) {
-  return date.toLocaleDateString("en-US", {
-    month: "long",
-    day: "numeric",
-    year: "numeric",
-  });
-}
 
 export default async function ExpenseDetailPage({
   params,
@@ -124,7 +117,7 @@ export default async function ExpenseDetailPage({
 
   return (
     <AppShell
-      title="Expense"
+      title={editing ? "Edit expense" : "Expense"}
       backHref={editing ? `/g/${id}/expenses/${expenseId}` : `/g/${id}`}
       lockViewport={editing}
       actions={
@@ -142,7 +135,12 @@ export default async function ExpenseDetailPage({
         <ExpenseReadView
           description={expense.description}
           amountLabel={amountLabel}
-          addedByLine={`Added by ${creator?.displayName ?? payer?.displayName ?? "someone"} on ${formatAddedOn(expense.createdAt)}`}
+          metaLine={expenseMetaLine({
+            spentAt: expense.spentAt,
+            payerId: expense.paidByMemberId,
+            creatorId: expense.createdByMemberId,
+            creatorName: creator?.displayName ?? "someone",
+          })}
           payer={{
             displayName: payer?.displayName ?? "Someone",
             image: payer?.image ?? null,

@@ -6,6 +6,11 @@ import { db } from "@/db";
 import { friendRequests, friendships } from "@/db/schema";
 import { requireUser } from "@/lib/auth-guards";
 import { areFriends, isOnboardedUser, orderedPair } from "@/lib/friends";
+import {
+  UserError,
+  actionResult,
+  type ActionResult,
+} from "@/lib/action-result";
 
 function revalidateFriendViews() {
   revalidatePath("/friends");
@@ -13,18 +18,22 @@ function revalidateFriendViews() {
   revalidatePath("/g/[id]/members", "page");
 }
 
-export async function sendFriendRequestAction(toUserId: string) {
+export async function sendFriendRequestAction(toUserId: string): Promise<ActionResult> {
+  return actionResult(() => sendFriendRequest(toUserId));
+}
+
+async function sendFriendRequest(toUserId: string) {
   const user = await requireUser("/friends");
   if (toUserId === user.id) {
-    throw new Error("You cannot add yourself");
+    throw new UserError("You cannot add yourself");
   }
 
   if (!(await isOnboardedUser(toUserId))) {
-    throw new Error("User not found");
+    throw new UserError("User not found");
   }
 
   if (await areFriends(user.id, toUserId)) {
-    throw new Error("You are already friends");
+    throw new UserError("You are already friends");
   }
 
   const [incoming] = await db
@@ -56,7 +65,7 @@ export async function sendFriendRequestAction(toUserId: string) {
     .limit(1);
 
   if (outgoing) {
-    throw new Error("Friend request already sent");
+    throw new UserError("Friend request already sent");
   }
 
   await db.insert(friendRequests).values({
@@ -84,7 +93,7 @@ export async function acceptFriendRequestAction(requestId: string) {
       .for("update");
 
     if (!request) {
-      throw new Error("Friend request not found");
+      throw new UserError("Friend request not found");
     }
 
     const { userIdA, userIdB } = orderedPair(
@@ -151,7 +160,7 @@ export async function cancelFriendRequestAction(requestId: string) {
 export async function removeFriendAction(friendUserId: string) {
   const user = await requireUser("/friends");
   if (friendUserId === user.id) {
-    throw new Error("Cannot remove yourself");
+    throw new UserError("Cannot remove yourself");
   }
 
   const { userIdA, userIdB } = orderedPair(user.id, friendUserId);

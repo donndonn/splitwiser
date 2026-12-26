@@ -1,3 +1,5 @@
+import { formatMoney } from "@/lib/money";
+
 /** Display name that reads as “You” for the current member. */
 export function memberLabel(
   memberId: string,
@@ -45,4 +47,16 @@ export function paymentActionLabel(
   const to = toMemberId === currentMemberId ? "you" : toName;
   const verb = fromMemberId === currentMemberId ? "pay" : "pays";
   return `${from} ${verb} ${to}`;
+}
+
+/** A member's balance as it reads next to their name. */
+export function memberBalanceLabel(
+  netCents: number,
+  currency: string,
+  isYou = false,
+): string {
+  if (netCents === 0) return "Settled up";
+  const amount = formatMoney(Math.abs(netCents), currency);
+  if (netCents > 0) return `${isYou ? "You're" : "Is"} owed ${amount}`;
+  return `${isYou ? "You owe" : "Owes"} ${amount}`;
 }

@@ -6,10 +6,12 @@ import {
   compressReceiptImage,
   compressedReceiptToFile,
 } from "@/lib/ai/compress-receipt-image";
+import { errorMessage, unwrap, type ActionResult } from "@/lib/action-result";
+
 export function ReceiptAttach({
   action,
 }: {
-  action: (formData: FormData) => Promise<void>;
+  action: (formData: FormData) => Promise<ActionResult>;
 }) {
   const inputRef = useRef<HTMLInputElement>(null);
   const [error, setError] = useState<string | null>(null);
@@ -33,12 +35,10 @@ export function ReceiptAttach({
               const compressed = await compressReceiptImage(file);
               const formData = new FormData();
               formData.set("receiptImage", compressedReceiptToFile(compressed));
-              await action(formData);
+              unwrap(await action(formData));
             } catch (attachError) {
               setError(
-                attachError instanceof Error
-                  ? attachError.message
-                  : "Could not attach that photo.",
+                errorMessage(attachError, "Could not attach that photo."),
               );
             }
           });

@@ -45,11 +45,10 @@ export default async function OnboardingPage() {
     <AppShell title="Finish joining">
       <Card>
         <CardHeader>
-          <CardTitle>Join a group to get started</CardTitle>
+          <CardTitle>Your invitation has expired</CardTitle>
           <CardDescription>
-            Your account is ready, but the invitation you signed up with is no
-            longer valid. Ask someone in your group to share a new invitation
-            link, then open it while signed in as {user.email ?? "this account"}.
+            Ask someone in your group for a new link, then open it while signed
+            in as {user.email ?? "this account"}.
           </CardDescription>
         </CardHeader>
         <CardContent>

@@ -12,6 +12,7 @@ import {
   normalizePhone,
   phoneCountry,
 } from "@/lib/phone";
+import { UserError } from "@/lib/action-result";
 
 export function orderedPair(
   userId1: string,
@@ -43,7 +44,7 @@ export function normalizeUsername(raw: string): string {
 export function validateUsername(raw: string): string {
   const username = normalizeUsername(raw);
   if (!USERNAME_RE.test(username)) {
-    throw new Error(
+    throw new UserError(
       "Username must be 3–20 characters: lowercase letters, numbers, or underscores",
     );
   }

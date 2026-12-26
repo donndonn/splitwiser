@@ -6,13 +6,9 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import {
-  formatBalanceContext,
-  viewerBalanceContext,
-} from "@/lib/balance-context";
 import { viewerExpenseShare } from "@/lib/expense-row";
 import { formatMoney } from "@/lib/money";
-import { paymentActionLabel } from "@/lib/settlement-copy";
+import { memberBalanceLabel, paymentActionLabel } from "@/lib/settlement-copy";
 import { formatExpenseDateParts } from "@/lib/settle-marker";
 import type { SharedGroupView } from "@/lib/share-link";
 import { cn, groupedListClass } from "@/lib/utils";
@@ -26,13 +22,6 @@ function balanceTone(netCents: number) {
     : netCents < 0
       ? "text-balance-negative"
       : "text-muted-foreground";
-}
-
-function memberBalanceLabel(netCents: number, currency: string) {
-  if (netCents === 0) return "Settled up";
-  return netCents > 0
-    ? `Is owed ${formatMoney(netCents, currency)}`
-    : `Owes ${formatMoney(-netCents, currency)}`;
 }
 
 /**
@@ -84,7 +73,11 @@ export function SharedGroupContent({
                   balanceTone(m.netCents),
                 )}
               >
-                {memberBalanceLabel(m.netCents, view.group.currency)}
+                {memberBalanceLabel(
+                  m.netCents,
+                  view.group.currency,
+                  m.id === viewer?.id,
+                )}
               </span>
             </li>
           ))}
@@ -110,7 +103,7 @@ function MemberPicker({ view, base }: { view: SharedGroupView; base: string }) {
               key={m.id}
               href={`${base}?me=${encodeURIComponent(m.id)}`}
               scroll={false}
-              className="rounded-full border px-3 py-1.5 text-sm font-medium transition-colors hover:bg-muted"
+              className="inline-flex min-h-10 items-center rounded-full border px-4 text-sm font-medium transition-colors hover:bg-muted"
             >
               {m.displayName}
             </Link>
@@ -158,7 +151,7 @@ function ViewerSummary({
             href={base}
             replace
             scroll={false}
-            className="text-xs underline underline-offset-2"
+            className="-my-2.5 py-2.5 pl-4 text-xs underline underline-offset-2"
           >
             Change
           </Link>
@@ -170,14 +163,6 @@ function ViewerSummary({
               ? `You're owed ${formatMoney(net, currency)}`
               : `You owe ${formatMoney(-net, currency)}`}
         </CardTitle>
-        <p className="text-sm text-muted-foreground">
-          {formatBalanceContext(
-            viewerBalanceContext(
-              viewerId,
-              view.members.map((m) => ({ memberId: m.id, netCents: m.netCents })),
-            ),
-          )}
-        </p>
         {mine.length > 0 ? (
           <ul className="space-y-2 pt-3">
             {mine.map((s) => {
@@ -224,7 +209,7 @@ const shareToneClass = {
 
 const shareLabel = {
   borrowed: "You owe",
-  lent: "Owes you",
+  lent: "You're owed",
 } as const;
 
 function ExpenseList({

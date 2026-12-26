@@ -2,6 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
+import { format } from "date-fns";
 import { toast } from "sonner";
 import {
   AlertDialog,
@@ -18,6 +19,7 @@ import type { InviteStatus } from "@/lib/invites";
 import { shareOrCopyInvite } from "@/lib/share-invite";
 import { cn } from "@/lib/utils";
 import { changeInviteLinkAction, changeShareLinkAction } from "./actions";
+import { errorMessage } from "@/lib/action-result";
 
 export type ShareGroupInvite = {
   token: string;
@@ -120,20 +122,20 @@ export function ShareGroupPanel({
         }
       } catch (err) {
         toast.error(
-          err instanceof Error ? err.message : "Could not update the link",
+          errorMessage(err, "Could not update the link"),
         );
       }
     });
   }
 
   const expires = invite?.expiresAt
-    ? new Date(invite.expiresAt).toLocaleDateString()
+    ? format(new Date(invite.expiresAt), "MMM d")
     : null;
 
   return (
     <div className="space-y-4 rounded-xl border p-4">
       <div className="space-y-1">
-        <h3 className="text-sm font-medium">Share group</h3>
+        <h2 className="text-sm font-medium">Share group</h2>
         <p className="text-xs text-muted-foreground">
           Anyone with a link can see members, expenses, receipts, and balances.
         </p>
@@ -142,7 +144,6 @@ export function ShareGroupPanel({
       {viewToken ? (
         <LinkRow
           title={accessCopy.view.title}
-          path={linkPath("view", viewToken)}
           pending={pending}
           onShare={() => startTransition(() => share("view", viewToken))}
           onReset={() => setConfirm({ access: "view", change: "reset" })}
@@ -153,7 +154,6 @@ export function ShareGroupPanel({
       {invite && joinLive ? (
         <LinkRow
           title={accessCopy.join.title}
-          path={linkPath("join", invite.token)}
           detail={`${invite.uses} of ${invite.maxUses ?? "∞"} joins used${
             invite.reserved > 0
               ? ` · ${invite.reserved} pending signup${invite.reserved === 1 ? "" : "s"}`
@@ -172,41 +172,39 @@ export function ShareGroupPanel({
 
       {createAccess ? (
         <div className="space-y-3">
-          {viewToken || joinLive ? (
-            <p className="text-xs font-medium text-muted-foreground">
-              Add another link
-            </p>
+          {creatable.length > 1 ? (
+            <div
+              role="radiogroup"
+              aria-label="Link permission"
+              className="grid gap-2"
+            >
+              {creatable.map((access) => (
+                <button
+                  key={access}
+                  type="button"
+                  role="radio"
+                  aria-checked={createAccess === access}
+                  onClick={() => setPicked(access)}
+                  className={cn(
+                    "rounded-lg border px-3 py-2 text-left transition-colors",
+                    createAccess === access
+                      ? "border-primary bg-primary/5"
+                      : "hover:bg-muted",
+                  )}
+                >
+                  <span className="block text-sm font-medium">
+                    {accessCopy[access].label}
+                  </span>
+                  <span className="block text-xs text-muted-foreground">
+                    {accessCopy[access].hint}
+                  </span>
+                </button>
+              ))}
+            </div>
           ) : null}
-          <div
-            role="radiogroup"
-            aria-label="Link permission"
-            className="grid gap-2"
-          >
-            {creatable.map((access) => (
-              <button
-                key={access}
-                type="button"
-                role="radio"
-                aria-checked={createAccess === access}
-                onClick={() => setPicked(access)}
-                className={cn(
-                  "rounded-lg border px-3 py-2 text-left transition-colors",
-                  createAccess === access
-                    ? "border-primary bg-primary/5"
-                    : "hover:bg-muted",
-                )}
-              >
-                <span className="block text-sm font-medium">
-                  {accessCopy[access].label}
-                </span>
-                <span className="block text-xs text-muted-foreground">
-                  {accessCopy[access].hint}
-                </span>
-              </button>
-            ))}
-          </div>
           <Button
             type="button"
+            variant={creatable.length > 1 ? "default" : "outline"}
             className="w-full"
             loading={pending}
             onClick={() => run(createAccess, "create")}
@@ -239,7 +237,7 @@ export function ShareGroupPanel({
             <AlertDialogCancel disabled={pending}>Cancel</AlertDialogCancel>
             <AlertDialogAction
               variant={confirm?.change === "disable" ? "destructive" : "default"}
-              disabled={pending}
+              loading={pending}
               onClick={(event) => {
                 event.preventDefault();
                 if (confirm) run(confirm.access, confirm.change);
@@ -256,7 +254,6 @@ export function ShareGroupPanel({
 
 function LinkRow({
   title,
-  path,
   detail,
   pending,
   onShare,
@@ -264,7 +261,6 @@ function LinkRow({
   onDisable,
 }: {
   title: string;
-  path: string;
   detail?: string;
   pending: boolean;
   onShare: () => void;
@@ -273,9 +269,8 @@ function LinkRow({
 }) {
   return (
     <div className="space-y-2">
-      <div className="space-y-1 rounded-md bg-muted px-3 py-2">
-        <p className="text-xs font-medium">{title}</p>
-        <p className="break-all font-mono text-xs">{path}</p>
+      <div>
+        <p className="text-sm font-medium">{title}</p>
         {detail ? (
           <p className="text-xs text-muted-foreground">{detail}</p>
         ) : null}

@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { ChevronRight } from "lucide-react";
@@ -6,10 +7,12 @@ import { UsersPlusIcon } from "@/components/users-plus-icon";
 import { AppBottomNav } from "@/components/app-bottom-nav";
 import { AppShell } from "@/components/app-shell";
 import { InstallCoach } from "@/components/install-coach";
+import { Bone, ListSkeleton } from "@/components/skeletons";
 import { SignInProviders } from "@/components/sign-in-providers";
 import { Button } from "@/components/ui/button";
 import {
   Card,
+  CardContent,
   CardDescription,
   CardHeader,
   CardTitle,
@@ -37,8 +40,7 @@ export default async function HomePage() {
         </div>
         <SignInProviders redirectTo="/" />
         <p className="text-center text-sm text-muted-foreground">
-          New to Splitwiser? You&apos;ll need a group invitation link to sign
-          up.
+          New accounts need a group invitation link.
         </p>
       </div>
     );
@@ -48,7 +50,7 @@ export default async function HomePage() {
     redirect("/onboarding");
   }
 
-  const withBalances = await listViewerGroupSummaries(sessionUser.id);
+  const groups = listViewerGroupSummaries(sessionUser.id);
 
   return (
     <>
@@ -65,61 +67,92 @@ export default async function HomePage() {
         }
       >
         <InstallCoach venue="home" />
-        {withBalances.length === 0 ? (
-          <Card>
-            <CardHeader>
-              <CardTitle>No groups yet</CardTitle>
-              <CardDescription>
-                Create a group, or open an invite link.
-              </CardDescription>
-            </CardHeader>
-          </Card>
-        ) : (
-          <div className={groupedListClass}>
-            <ul className="divide-y divide-border">
-              {withBalances.map((g) => (
-                <li key={g.groupId}>
-                  <Link
-                    href={`/g/${g.groupId}`}
-                    className="flex min-h-14 items-center gap-3 px-4 py-3 transition-colors hover:bg-muted/40 focus-visible:bg-muted/40 focus-visible:outline-none"
-                  >
-                    <p className="min-w-0 flex-1 truncate text-sm font-medium">
-                      {g.groupName}
-                    </p>
-                    <p
-                      className={cn(
-                        "shrink-0 text-sm",
-                        g.netCents > 0
-                          ? "font-medium text-balance-positive"
-                          : g.netCents < 0
-                            ? "font-medium text-balance-negative"
-                            : "text-muted-foreground",
-                      )}
-                    >
-                      {g.netCents === 0
-                        ? "settled"
-                        : g.netCents > 0
-                          ? `+${formatMoney(g.netCents, g.currency)}`
-                          : formatMoney(g.netCents, g.currency)}
-                    </p>
-                    <ChevronRight
-                      className="size-4 shrink-0 text-muted-foreground"
-                      aria-hidden="true"
-                    />
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </div>
-        )}
+        {/* Waits here, not in a loading.tsx, which signed-out visitors would see. */}
+        <Suspense fallback={<GroupListSkeleton />}>
+          <GroupList groups={groups} />
+        </Suspense>
       </AppShell>
-      <AddExpenseFab
-        groups={withBalances.map((g) => ({
-          id: g.groupId,
-          name: g.groupName,
-        }))}
-      />
+      <Suspense>
+        <GroupsFab groups={groups} />
+      </Suspense>
       <AppBottomNav />
     </>
+  );
+}
+
+type GroupSummaries = ReturnType<typeof listViewerGroupSummaries>;
+
+async function GroupsFab({ groups }: { groups: GroupSummaries }) {
+  return (
+    <AddExpenseFab
+      groups={(await groups).map((g) => ({ id: g.groupId, name: g.groupName }))}
+    />
+  );
+}
+
+function GroupListSkeleton() {
+  return (
+    <ListSkeleton rows={4}>
+      <div className="flex h-14 items-center px-4">
+        <Bone className="h-4 w-32" />
+        <Bone className="ml-auto h-4 w-24" />
+      </div>
+    </ListSkeleton>
+  );
+}
+
+async function GroupList({ groups }: { groups: GroupSummaries }) {
+  const withBalances = await groups;
+  return withBalances.length === 0 ? (
+    <Card>
+      <CardHeader>
+        <CardTitle>No groups yet</CardTitle>
+        <CardDescription>
+          Create a group, or open an invite link.
+        </CardDescription>
+      </CardHeader>
+      <CardContent>
+        <Button asChild className="w-full">
+          <Link href="/new">Create group</Link>
+        </Button>
+      </CardContent>
+    </Card>
+  ) : (
+    <div className={groupedListClass}>
+      <ul className="divide-y divide-border">
+        {withBalances.map((g) => (
+          <li key={g.groupId}>
+            <Link
+              href={`/g/${g.groupId}`}
+              className="flex min-h-14 items-center gap-3 px-4 py-3 transition-colors hover:bg-muted/40 focus-visible:bg-muted/40 focus-visible:outline-none"
+            >
+              <p className="min-w-0 flex-1 truncate text-sm font-medium">
+                {g.groupName}
+              </p>
+              <p
+                className={cn(
+                  "shrink-0 text-sm",
+                  g.netCents > 0
+                    ? "font-medium text-balance-positive"
+                    : g.netCents < 0
+                      ? "font-medium text-balance-negative"
+                      : "text-muted-foreground",
+                )}
+              >
+                {g.netCents === 0
+                  ? "Settled up"
+                  : g.netCents > 0
+                    ? `You're owed ${formatMoney(g.netCents, g.currency)}`
+                    : `You owe ${formatMoney(-g.netCents, g.currency)}`}
+              </p>
+              <ChevronRight
+                className="size-4 shrink-0 text-muted-foreground"
+                aria-hidden="true"
+              />
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </div>
   );
 }

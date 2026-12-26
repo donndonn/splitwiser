@@ -1,4 +1,5 @@
 import { formatCents } from "@/lib/money";
+import { UserError } from "@/lib/action-result";
 
 /** Venmo handles: letters, numbers, underscores, hyphens. Stored without @. */
 const VENMO_USERNAME_RE = /^[A-Za-z0-9_-]{1,30}$/;
@@ -12,7 +13,7 @@ export function parseVenmoUsername(raw: string): string | null {
   const username = raw.trim().replace(/^@+/, "");
   if (!username) return null;
   if (!VENMO_USERNAME_RE.test(username)) {
-    throw new Error(
+    throw new UserError(
       "Use letters, numbers, hyphens, or underscores (up to 30).",
     );
   }

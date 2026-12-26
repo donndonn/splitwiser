@@ -2,17 +2,9 @@ import { describe, expect, it } from "vitest";
 import {
   buildItemizedReceiptBreakdown,
   buildSimpleReceiptBreakdown,
-  itemizedSplitCaption,
 } from "./expense-receipt-breakdown";
 
 describe("expense-receipt-breakdown", () => {
-  it("captions itemized tax/tip sharing", () => {
-    expect(itemizedSplitCaption(0, 0)).toBe("Split by item");
-    expect(itemizedSplitCaption(100, 0)).toBe(
-      "Split by item, with tax and tip shared by item totals",
-    );
-  });
-
   it("shows each person's part of an item split by percentage", () => {
     const breakdown = buildItemizedReceiptBreakdown({
       currency: "USD",
@@ -126,7 +118,7 @@ describe("expense-receipt-breakdown", () => {
     expect(allison?.totalLabel).toBe("$14.73");
   });
 
-  it("explains equal splits without inventing line items", () => {
+  it("lists only shares for equal splits", () => {
     const breakdown = buildSimpleReceiptBreakdown({
       currency: "USD",
       amountCents: 1000,
@@ -155,8 +147,6 @@ describe("expense-receipt-breakdown", () => {
 
     expect(breakdown.kind).toBe("simple");
     expect(breakdown.caption).toBe("Split equally");
-    expect(breakdown.totalLabel).toBe("$10.00");
-    expect(breakdown.explanation).toContain("÷ 3 people");
     expect(breakdown.shares).toHaveLength(3);
   });
 });

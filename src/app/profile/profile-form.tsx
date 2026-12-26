@@ -16,6 +16,7 @@ import { parseVenmoUsername } from "@/lib/venmo";
 import { cn } from "@/lib/utils";
 import { updateProfileAction } from "./actions";
 import { PhoneSection } from "./phone-section";
+import { errorMessage, unwrap } from "@/lib/action-result";
 
 /** Grows with its text so a leading "@" stays right next to it. */
 const prefixedInputClass = "field-sizing-content min-w-[4ch] max-w-full pl-0.5";
@@ -69,7 +70,7 @@ export function ProfileForm({
     try {
       venmo = parseVenmoUsername(venmoValue);
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Could not save profile");
+      toast.error(errorMessage(err, "Could not save profile"));
       return;
     }
     const formData = new FormData();
@@ -78,7 +79,7 @@ export function ProfileForm({
     formData.set("venmo", venmo ?? "");
     startTransition(async () => {
       try {
-        await updateProfileAction(formData);
+        unwrap(await updateProfileAction(formData));
         setSavedName(nameValue.trim());
         setSavedUsername(usernameValue.trim().replace(/^@+/, "").toLowerCase());
         setSavedVenmo(venmo);
@@ -86,7 +87,7 @@ export function ProfileForm({
         setEditing(false);
       } catch (err) {
         toast.error(
-          err instanceof Error ? err.message : "Could not save profile",
+          errorMessage(err, "Could not save profile"),
         );
       }
     });

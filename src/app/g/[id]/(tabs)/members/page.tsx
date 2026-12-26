@@ -1,7 +1,5 @@
 import { desc, eq } from "drizzle-orm";
 import { AppShell } from "@/components/app-shell";
-import { SubmitButton } from "@/components/submit-button";
-import { Input } from "@/components/ui/input";
 import { db } from "@/db";
 import { groups, invites, members, users } from "@/db/schema";
 import { requireMember } from "@/lib/auth-guards";
@@ -12,8 +10,8 @@ import {
   suggestedCandidates,
 } from "@/lib/placeholder-links";
 import { cn, groupedListClass } from "@/lib/utils";
+import { AddByName } from "./add-by-name";
 import { AddFriendsToGroup } from "./add-friends-to-group";
-import { addPlaceholderFormAction } from "./actions";
 import { MemberRow } from "./member-row";
 import {
   ShareGroupPanel,
@@ -135,21 +133,7 @@ export default async function MembersPage({
         <div className="space-y-6">
           <AddFriendsToGroup groupId={id} friends={friendsToAdd} />
 
-          <div className="space-y-3 rounded-xl border p-4">
-            <h3 className="text-sm font-medium">Add people by name</h3>
-            <form
-              action={addPlaceholderFormAction.bind(null, id)}
-              className="flex gap-2"
-            >
-              <Input
-                name="displayName"
-                aria-label="Name"
-                placeholder="Name"
-                required
-              />
-              <SubmitButton variant="secondary">Add</SubmitButton>
-            </form>
-          </div>
+          <AddByName groupId={id} />
 
           <ShareGroupPanel
             groupId={id}
@@ -159,9 +143,9 @@ export default async function MembersPage({
           />
         </div>
       ) : (
-        <div className="space-y-2 text-sm text-muted-foreground">
-          <p>Only admins can add people.</p>
-        </div>
+        <p className="text-sm text-muted-foreground">
+          Only admins can add people.
+        </p>
       )}
     </AppShell>
   );

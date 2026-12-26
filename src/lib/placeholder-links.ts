@@ -4,6 +4,7 @@ import { friendships, groups, members, users } from "@/db/schema";
 import type { Db } from "@/db/types";
 import { logGroupActivity } from "@/lib/activity";
 import { displayNameForUser } from "@/lib/friends";
+import { UserError } from "@/lib/action-result";
 
 /**
  * Someone a placeholder can be linked to: a friend of the admin, or anyone
@@ -161,7 +162,7 @@ export async function linkPlaceholderToUser(
     groupId: input.groupId,
   });
   if (!candidates.some((c) => c.id === input.targetUserId)) {
-    throw new Error(
+    throw new UserError(
       "You can only link friends or people who share a group with you",
     );
   }
@@ -180,7 +181,7 @@ export async function linkPlaceholderToUser(
       .limit(1)
       .for("update");
     if (!placeholder) {
-      throw new Error("That placeholder is no longer available");
+      throw new UserError("That placeholder is no longer available");
     }
 
     const [existing] = await tx
@@ -193,7 +194,7 @@ export async function linkPlaceholderToUser(
         ),
       )
       .limit(1);
-    if (existing) throw new Error("They are already in this group");
+    if (existing) throw new UserError("They are already in this group");
 
     await tx
       .update(members)
