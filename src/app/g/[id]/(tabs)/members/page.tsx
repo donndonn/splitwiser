@@ -1,6 +1,6 @@
 import { desc, eq } from "drizzle-orm";
 import { AppShell } from "@/components/app-shell";
-import { Button } from "@/components/ui/button";
+import { SubmitButton } from "@/components/submit-button";
 import { Input } from "@/components/ui/input";
 import { db } from "@/db";
 import { groups, invites, members, users } from "@/db/schema";
@@ -137,18 +137,17 @@ export default async function MembersPage({
 
           <div className="space-y-3 rounded-xl border p-4">
             <h3 className="text-sm font-medium">Add people by name</h3>
-            <p className="text-xs text-muted-foreground">
-              Add everyone you expect on the trip, then share an invite so they
-              can pick their name when they join.
-            </p>
             <form
               action={addPlaceholderFormAction.bind(null, id)}
               className="flex gap-2"
             >
-              <Input name="displayName" placeholder="Name" required />
-              <Button type="submit" variant="secondary">
-                Add
-              </Button>
+              <Input
+                name="displayName"
+                aria-label="Name"
+                placeholder="Name"
+                required
+              />
+              <SubmitButton variant="secondary">Add</SubmitButton>
             </form>
           </div>
 
@@ -161,11 +160,7 @@ export default async function MembersPage({
         </div>
       ) : (
         <div className="space-y-2 text-sm text-muted-foreground">
-          <p>Only admins can invite people or add placeholders.</p>
-          <p>
-            Anyone with one of this group’s join or view-only links can see its
-            expenses and balances.
-          </p>
+          <p>Only admins can add people.</p>
         </div>
       )}
     </AppShell>

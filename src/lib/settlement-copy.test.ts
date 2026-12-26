@@ -21,7 +21,7 @@ describe("paymentActionLabel", () => {
 
   it("uses pays when someone else is sending", () => {
     expect(paymentActionLabel("b", "a", "a", "Alex", "Vince")).toBe(
-      "Alex pays You",
+      "Alex pays you",
     );
     expect(paymentActionLabel("c", "d", "a", "Alex", "Sam")).toBe(
       "Alex pays Sam",

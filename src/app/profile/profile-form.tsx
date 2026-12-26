@@ -216,8 +216,8 @@ export function ProfileForm({
 
       {editing ? (
         <div className="grid grid-cols-2 gap-2">
-          <Button type="submit" size="lg" disabled={pending}>
-            {pending ? "Saving…" : "Save"}
+          <Button type="submit" size="lg" loading={pending}>
+            Save
           </Button>
           <Button
             type="button"

@@ -1,6 +1,6 @@
 export const INSTALL_SHEET_TITLE = "Install Splitwiser";
 export const INSTALL_SHEET_BODY =
-  "For the best experience, add Splitwiser to your home screen.";
+  "Add Splitwiser to your home screen.";
 
 export const IOS_INSTALL_STEPS = [
   "Open the browser menu (⋯) at the bottom of the screen.",

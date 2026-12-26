@@ -20,7 +20,6 @@ import {
 } from "@/components/ui/alert-dialog";
 import {
   Card,
-  CardDescription,
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
@@ -122,9 +121,6 @@ export function RecentExpensesList({
       <Card>
         <CardHeader>
           <CardTitle className="text-base">No expenses yet</CardTitle>
-          <CardDescription>
-            Add the first one to start splitting.
-          </CardDescription>
         </CardHeader>
       </Card>
     );
@@ -240,22 +236,20 @@ export function RecentExpensesList({
                 : "Delete expense?"}
             </AlertDialogTitle>
             <AlertDialogDescription>
-              {pendingDelete
-                ? `“${pendingDelete.description}” will be deleted.`
-                : "This expense will be deleted."}
+              You can restore it from Activity.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel disabled={pending}>Cancel</AlertDialogCancel>
             <AlertDialogAction
               variant="destructive"
-              disabled={pending}
+              loading={pending}
               onClick={(event) => {
                 event.preventDefault();
                 confirmDelete();
               }}
             >
-              {pending ? "Deleting…" : "Delete"}
+              Delete
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

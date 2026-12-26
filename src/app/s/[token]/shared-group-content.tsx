@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ChevronRight } from "lucide-react";
 import {
   Card,
   CardDescription,
@@ -102,10 +103,7 @@ function MemberPicker({ view, base }: { view: SharedGroupView; base: string }) {
   return (
     <Card>
       <CardHeader>
-        <CardTitle className="text-base">Which one are you?</CardTitle>
-        <CardDescription>
-          Pick your name to see what you owe or are owed.
-        </CardDescription>
+        <CardTitle className="text-base">Choose your name</CardTitle>
         <div className="flex flex-wrap gap-2 pt-2">
           {view.members.map((m) => (
             <Link
@@ -155,14 +153,14 @@ function ViewerSummary({
     <Card>
       <CardHeader>
         <CardDescription className="flex items-center justify-between gap-2">
-          <span>Hi {viewer.displayName}</span>
+          <span>Viewing as {viewer.displayName}</span>
           <Link
             href={base}
             replace
             scroll={false}
             className="text-xs underline underline-offset-2"
           >
-            Not you?
+            Change
           </Link>
         </CardDescription>
         <CardTitle className={cn("text-2xl", net !== 0 && balanceTone(net))}>
@@ -302,6 +300,10 @@ function ExpenseList({
                     Settled
                   </p>
                 ) : null}
+                <ChevronRight
+                  className="size-4 shrink-0 text-muted-foreground"
+                  aria-hidden="true"
+                />
               </Link>
             </li>
           );

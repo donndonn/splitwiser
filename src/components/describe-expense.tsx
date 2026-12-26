@@ -3,7 +3,14 @@
 import { useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Camera, Check, ChevronLeft, Plus, Sparkles } from "lucide-react";
+import {
+  Camera,
+  ChevronLeft,
+  Circle,
+  CircleCheck,
+  Plus,
+  Sparkles,
+} from "lucide-react";
 import { toast } from "sonner";
 import {
   AddPersonSheet,
@@ -226,7 +233,12 @@ export function DescribeExpense({
                     : "border-border bg-background text-muted-foreground hover:bg-muted",
                 )}
               >
-                {selected ? <Check className="size-3.5" /> : null}
+                {/* Same-size icons, so toggling never moves the other chips. */}
+                {selected ? (
+                  <CircleCheck className="size-3.5" />
+                ) : (
+                  <Circle className="size-3.5" />
+                )}
                 {member.displayName}
               </button>
             );
@@ -260,20 +272,18 @@ export function DescribeExpense({
           placeholder={`e.g. Uber $24 split with Sam\n\nor lunch total 100 — I had burger 25, Alex salad 26, Bob pasta 27`}
           disabled={pending}
         />
-        <p className="text-xs text-muted-foreground">
-          We&apos;ll fill the form for you to review before saving.
-        </p>
       </div>
 
       <div className="flex flex-col gap-2 sm:flex-row">
         <Button
           type="button"
           className="gap-2"
-          disabled={pending || !text.trim()}
+          loading={pending}
+          disabled={!text.trim()}
           onClick={fillFromText}
         >
           <Sparkles className="size-4" />
-          {pending ? "Filling form…" : "Fill form"}
+          Fill form
         </Button>
         <Button
           type="button"

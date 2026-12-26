@@ -123,7 +123,7 @@ export default async function JoinPage({
             <CardDescription>
               {fullForNewAccounts
                 ? "This link has reached its join limit for new accounts. If you already signed up with it, sign in to finish joining."
-                : "Sign in with Google or Apple to join this group. New to Splitwiser? This link creates your account."}
+                : "Sign in or create an account to join."}
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-3">
@@ -175,11 +175,10 @@ export default async function JoinPage({
         </div>
 
         <div className="space-y-2">
-          <h3 className="text-base font-medium">Who are you joining as?</h3>
+          <h3 className="text-base font-medium">Choose your name</h3>
           {hasPlaceholders && (
             <p className="text-sm text-muted-foreground">
-              Pick your name if you&apos;re already on the list — that keeps
-              expenses logged under it. Or join with a new name below.
+              Expenses already added under a name stay with it.
             </p>
           )}
         </div>

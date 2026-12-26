@@ -1,3 +1,4 @@
+import { ChevronRight } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -56,9 +57,6 @@ export function JoinMembershipForms({
             <span className="block font-medium">
               Use your {accountPhoto.provider ?? "account"} photo
             </span>
-            <span className="block text-muted-foreground">
-              You can change it anytime in Profile.
-            </span>
           </span>
           <input
             type="hidden"
@@ -76,7 +74,6 @@ export function JoinMembershipForms({
 
       {hasPlaceholders ? (
         <div className="space-y-2">
-          <p className="text-sm font-medium">Already on the list?</p>
           <ul className="space-y-2">
             {placeholders.map((placeholder) => (
               <li key={placeholder.id}>
@@ -89,7 +86,10 @@ export function JoinMembershipForms({
                   size="lg"
                 >
                   <span>{placeholder.displayName}</span>
-                  <span className="text-muted-foreground">Join as</span>
+                  <ChevronRight
+                    className="text-muted-foreground"
+                    aria-hidden="true"
+                  />
                 </Button>
               </li>
             ))}
@@ -100,7 +100,7 @@ export function JoinMembershipForms({
       <div className="space-y-3">
         <div className="space-y-2">
           <Label htmlFor="displayName">
-            {hasPlaceholders ? "Or join as" : "Join as"}
+            {hasPlaceholders ? "Or use a new name" : "Join as"}
           </Label>
           <Input
             id="displayName"

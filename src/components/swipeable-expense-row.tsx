@@ -1,6 +1,6 @@
 "use client";
 
-import { Trash2 } from "lucide-react";
+import { ChevronRight, Trash2 } from "lucide-react";
 import { SwipeableRow } from "@/components/swipeable-row";
 import { cn } from "@/lib/utils";
 
@@ -76,6 +76,10 @@ export function SwipeableExpenseRow({
             Settled
           </p>
         ) : null}
+        <ChevronRight
+          className="size-4 shrink-0 text-muted-foreground"
+          aria-hidden="true"
+        />
       </div>
     </SwipeableRow>
   );

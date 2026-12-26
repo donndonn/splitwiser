@@ -79,8 +79,8 @@ export function MaxUsersForm({
           onChange={(e) => setValue(e.target.value)}
           disabled={pending}
         />
-        <Button type="submit" disabled={pending || !valid || unchanged}>
-          {pending ? "Saving…" : "Save"}
+        <Button type="submit" loading={pending} disabled={!valid || unchanged}>
+          Save
         </Button>
       </div>
       {valid && !unchanged && parsed > 0 && parsed < total ? (

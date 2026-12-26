@@ -10,6 +10,7 @@ import {
 import { Button } from "@/components/ui/button";
 import {
   Card,
+  CardAction,
   CardDescription,
   CardHeader,
   CardTitle,
@@ -89,7 +90,7 @@ export default async function GroupDashboardPage({
         </Button>
       }
     >
-      <Card className="mb-4">
+      <Card className="mb-6">
         <CardHeader>
           <CardDescription>Your balance</CardDescription>
           <CardTitle
@@ -108,23 +109,17 @@ export default async function GroupDashboardPage({
                 : `You owe ${formatMoney(-net, group.currency)}`}
           </CardTitle>
           <p className="text-sm text-muted-foreground">{balanceContext}</p>
+          {net !== 0 ? (
+            <CardAction className="row-span-3 self-center">
+              <Button asChild size="sm">
+                <Link href={`/g/${id}/balances`}>Settle up</Link>
+              </Button>
+            </CardAction>
+          ) : null}
         </CardHeader>
       </Card>
 
       {settleView.showPrompt ? <MarkAsSettledPrompt groupId={id} /> : null}
-
-      {net !== 0 && (
-        <div className="mb-6 flex justify-center">
-          <Button
-            asChild
-            variant="outline"
-            size="sm"
-            className="text-muted-foreground"
-          >
-            <Link href={`/g/${id}/balances`}>Settle up</Link>
-          </Button>
-        </div>
-      )}
 
       <h2 className="mb-2 text-sm font-medium text-muted-foreground">
         Recent expenses

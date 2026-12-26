@@ -12,7 +12,7 @@ type ReceiptSource = {
 function ReceiptFigure({
   expenseId,
   src,
-  caption = "Receipt photo · visible to group members only",
+  caption,
   className,
 }: ReceiptSource & { className?: string }) {
   return (
@@ -24,9 +24,11 @@ function ReceiptFigure({
         alt="Receipt"
         className="mx-auto max-h-80 w-full rounded-xl bg-muted object-contain"
       />
-      <figcaption className="mt-2 text-xs text-muted-foreground">
-        {caption}
-      </figcaption>
+      {caption ? (
+        <figcaption className="mt-2 text-xs text-muted-foreground">
+          {caption}
+        </figcaption>
+      ) : null}
     </figure>
   );
 }

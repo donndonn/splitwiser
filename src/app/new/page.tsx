@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { eq } from "drizzle-orm";
 import { AppShell } from "@/components/app-shell";
-import { Button } from "@/components/ui/button";
+import { SubmitButton } from "@/components/submit-button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { NativeSelect } from "@/components/ui/native-select";
@@ -62,17 +62,12 @@ export default async function NewGroupPage() {
         </div>
 
         <div className="space-y-3">
-          <div>
-            <Label>Also add friends</Label>
-            <p className="text-xs text-muted-foreground">
-              They&apos;ll join as linked members immediately.
-            </p>
-          </div>
+          <Label>Add friends</Label>
           {friends.length === 0 ? (
             <p className="text-sm text-muted-foreground">
               No friends yet.{" "}
               <Link href="/friends" className="underline underline-offset-2">
-                Invite friends first
+                Find friends
               </Link>
               .
             </p>
@@ -102,9 +97,9 @@ export default async function NewGroupPage() {
           )}
         </div>
 
-        <Button type="submit" className="w-full" size="lg">
+        <SubmitButton className="w-full" size="lg">
           Create group
-        </Button>
+        </SubmitButton>
       </form>
     </AppShell>
   );

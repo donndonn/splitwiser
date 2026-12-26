@@ -100,8 +100,8 @@ export function RecordPaymentForm({
         <Label htmlFor="note">Note (optional)</Label>
         <Input id="note" name="note" placeholder="Venmo, cash…" />
       </div>
-      <Button type="submit" className="w-full" disabled={pending}>
-        {pending ? "Saving…" : "Record payment"}
+      <Button type="submit" className="w-full" loading={pending}>
+        Record payment
       </Button>
     </form>
   );

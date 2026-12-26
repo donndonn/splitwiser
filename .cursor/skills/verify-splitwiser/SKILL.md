@@ -74,7 +74,7 @@ Stable handles in this repo:
 | --- | --- |
 | Signed-out home heading | `Splitwiser` |
 | Signed-out home providers | button `Continue with Google`, button `Continue with Apple` |
-| Sign-in heading | `Welcome back` |
+| Sign-in heading | `Sign in` |
 | Production OAuth (do not complete) | button `Continue with Google` |
 | Production Apple OAuth (do not complete) | button `Continue with Apple` |
 | Verify email | textbox `Verify email` |
@@ -97,7 +97,7 @@ Stable handles in this repo:
 | Group tabs | `Home`, `Add`, `Balances`, `Activity`, `Members` |
 | Members placeholder | textbox placeholder `Name` + button `Add` |
 | Invite link | heading `Create invite link`; button `Create & share link` |
-| Friends search | header button `Find friends`; heading `Find friends`; textbox placeholder `email or @username`; button `Search` |
+| Friends search | header button `Find friends`; heading `Find friends`; textbox placeholder `email, phone, or @username`; button `Search` |
 | Payment undo | swipe the recent-payment row left; button `Undo` (hidden until open) |
 | Profile Venmo | heading `Profile`; button `Edit profile`; textbox `Venmo`; button `Save` |
 | Install card | on `Your groups`, buttons `Not now` and `Don't show again` |

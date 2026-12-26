@@ -29,7 +29,7 @@ Preconditions:
 - Do not use `Fill form` or `Scan receipt` unless proving those sub-features and `GOOGLE_API_KEY` is configured.
 
 - **Groups list, one group.** On heading `Your groups` with exactly one group, choose `Add expense`. Heading becomes `Add expense` for that group without visiting group home first. Textbox `Describe the expense` is visible.
-- **Groups list, several groups.** With two or more groups, choose `Add expense`. A sheet titled `Which group?` lists those groups. Choose `<GROUP_NAME_PREFIX> Cabin`. Heading becomes `Add expense`.
+- **Groups list, several groups.** With two or more groups, choose `Add expense`. A sheet titled `Choose a group` lists those groups. Choose `<GROUP_NAME_PREFIX> Cabin`. Heading becomes `Add expense`.
 - **Groups list, no groups.** With an account that has no groups, choose `Add expense`. The sheet title is `Create a group first` and includes link `Create group`, which opens heading `New group`.
 - **Home entry.** On group home `<GROUP_NAME_PREFIX> Cabin`, choose the floating link `Add expense` (pill, bottom-right, above the group tab bar). There is no full-width Add expense button and no group picker. Heading is `Add expense`. Textbox `Describe the expense` is visible with buttons `Fill form`, `Enter manually`, and `Scan receipt`.
 - **Tab entry.** From group home, choose tab `Add`. The same describe step appears.
