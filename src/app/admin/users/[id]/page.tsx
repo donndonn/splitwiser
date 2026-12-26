@@ -3,7 +3,6 @@ import { notFound } from "next/navigation";
 import { format } from "date-fns";
 import { AppShell } from "@/components/app-shell";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { Badge } from "@/components/ui/badge";
 import { db } from "@/db";
 import { requireSiteAdmin } from "@/lib/auth-guards";
 import { displayNameForUser } from "@/lib/friends";
@@ -97,7 +96,7 @@ export default async function AdminUserPage({
                       </p>
                     </div>
                     {m.isAdmin ? (
-                      <Badge variant="secondary">Admin</Badge>
+                      <span className="text-xs text-muted-foreground">Admin</span>
                     ) : null}
                   </Link>
                 </li>

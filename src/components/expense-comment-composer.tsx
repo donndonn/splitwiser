@@ -36,8 +36,8 @@ export function ExpenseCommentComposer({
         <p className="text-sm text-destructive">{state.error}</p>
       ) : null}
       <div className="flex justify-end">
-        <Button type="submit" size="sm" disabled={pending}>
-          {pending ? "Posting…" : "Post"}
+        <Button type="submit" size="sm" loading={pending}>
+          Post
         </Button>
       </div>
     </form>

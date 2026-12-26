@@ -2,7 +2,6 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { format } from "date-fns";
 import { AppShell } from "@/components/app-shell";
-import { Badge } from "@/components/ui/badge";
 import { db } from "@/db";
 import { requireSiteAdmin } from "@/lib/auth-guards";
 import { formatMoney } from "@/lib/money";
@@ -90,7 +89,7 @@ export default async function AdminGroupPage({
                       {format(m.joinedAt, "MMM d, yyyy")}
                     </p>
                   </div>
-                  {m.isAdmin ? <Badge variant="secondary">Admin</Badge> : null}
+                  {m.isAdmin ? <span className="text-xs text-muted-foreground">Admin</span> : null}
                 </>
               );
               return (

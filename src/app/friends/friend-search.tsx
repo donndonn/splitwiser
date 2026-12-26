@@ -41,6 +41,7 @@ export function FriendSearch({ hasUsername }: { hasUsername: boolean }) {
           not resize the layout viewport. */}
       <SheetContent
         side="top"
+        {...(hasUsername ? { "aria-describedby": undefined } : {})}
         className={cn(
           "mx-auto max-h-[min(32rem,85vh)] max-w-lg gap-3 rounded-b-3xl border-border/70 pb-5",
           "pt-[env(safe-area-inset-top)] [&>[data-slot=sheet-close]]:top-[calc(env(safe-area-inset-top)+0.75rem)]",
@@ -48,19 +49,15 @@ export function FriendSearch({ hasUsername }: { hasUsername: boolean }) {
       >
         <SheetHeader className="pr-12">
           <SheetTitle>Find friends</SheetTitle>
-          <SheetDescription>
-            Search by exact email, phone number, or @username.
-            {!hasUsername ? (
-              <>
-                {" "}
-                Set a username on your{" "}
-                <Link href="/profile" className="underline underline-offset-2">
-                  profile
-                </Link>{" "}
-                so others can find you.
-              </>
-            ) : null}
-          </SheetDescription>
+          {!hasUsername ? (
+            <SheetDescription>
+              Set a username on your{" "}
+              <Link href="/profile" className="underline underline-offset-2">
+                profile
+              </Link>{" "}
+              so others can find you.
+            </SheetDescription>
+          ) : null}
         </SheetHeader>
         <form
           className="flex gap-2 px-4"
@@ -95,8 +92,8 @@ export function FriendSearch({ hasUsername }: { hasUsername: boolean }) {
             enterKeyHint="search"
             aria-label="email, phone, or @username"
           />
-          <Button type="submit" disabled={pending} variant="secondary">
-            {pending ? "…" : "Search"}
+          <Button type="submit" loading={pending} variant="secondary">
+            Search
           </Button>
         </form>
 

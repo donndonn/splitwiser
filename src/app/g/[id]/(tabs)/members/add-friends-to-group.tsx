@@ -22,26 +22,11 @@ export function AddFriendsToGroup({
 }) {
   const [pending, startTransition] = useTransition();
 
-  if (friends.length === 0) {
-    return (
-      <div className="space-y-2 rounded-xl border p-4">
-        <h3 className="text-sm font-medium">Add from friends</h3>
-        <p className="text-xs text-muted-foreground">
-          No friends left to add. Invite someone from Friends, or they may
-          already be in this group.
-        </p>
-      </div>
-    );
-  }
+  if (friends.length === 0) return null;
 
   return (
     <div className="space-y-3 rounded-xl border p-4">
-      <div>
-        <h3 className="text-sm font-medium">Add from friends</h3>
-        <p className="text-xs text-muted-foreground">
-          Adds them as a linked member right away — no invite claim needed.
-        </p>
-      </div>
+      <h3 className="text-sm font-medium">Add from friends</h3>
       <ul className="space-y-2">
         {friends.map((friend) => (
           <li key={friend.id} className="flex items-center gap-3">

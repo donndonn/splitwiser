@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { Receipt } from "lucide-react";
+import { ChevronRight, Receipt } from "lucide-react";
 import {
   AddExpenseFabSlot,
   AddExpensePill,
@@ -11,7 +11,6 @@ import { Button } from "@/components/ui/button";
 import {
   Sheet,
   SheetContent,
-  SheetDescription,
   SheetHeader,
   SheetTitle,
   SheetTrigger,
@@ -46,6 +45,7 @@ export function AddExpenseFab({ groups }: { groups: AddExpenseGroup[] }) {
         </SheetTrigger>
         <SheetContent
           side="bottom"
+          aria-describedby={undefined}
           className={cn(
             "mx-auto max-h-[min(32rem,85vh)] max-w-lg rounded-t-3xl border-border/70",
             "pb-[max(1.25rem,env(safe-area-inset-bottom))]",
@@ -55,9 +55,6 @@ export function AddExpenseFab({ groups }: { groups: AddExpenseGroup[] }) {
             <>
               <SheetHeader className="pr-12">
                 <SheetTitle>Create a group first</SheetTitle>
-                <SheetDescription>
-                  Expenses belong to a group. Create one, then add spending.
-                </SheetDescription>
               </SheetHeader>
               <div className="px-4 pb-2">
                 <Button asChild size="lg" className="w-full">
@@ -68,19 +65,20 @@ export function AddExpenseFab({ groups }: { groups: AddExpenseGroup[] }) {
           ) : (
             <>
               <SheetHeader className="pr-12">
-                <SheetTitle>Which group?</SheetTitle>
-                <SheetDescription>
-                  The expense is added to the group you pick.
-                </SheetDescription>
+                <SheetTitle>Choose a group</SheetTitle>
               </SheetHeader>
               <ul className="max-h-[min(24rem,50vh)] divide-y divide-border overflow-y-auto">
                 {groups.map((group) => (
                   <li key={group.id}>
                     <Link
                       href={`/g/${group.id}/expenses/new`}
-                      className="flex min-h-14 items-center px-4 text-sm font-medium transition-colors hover:bg-muted/50 focus-visible:bg-muted/50 focus-visible:outline-none"
+                      className="flex min-h-14 items-center justify-between gap-3 px-4 text-sm font-medium transition-colors hover:bg-muted/50 focus-visible:bg-muted/50 focus-visible:outline-none"
                     >
-                      {group.name}
+                      <span className="truncate">{group.name}</span>
+                      <ChevronRight
+                        className="size-4 shrink-0 text-muted-foreground"
+                        aria-hidden="true"
+                      />
                     </Link>
                   </li>
                 ))}

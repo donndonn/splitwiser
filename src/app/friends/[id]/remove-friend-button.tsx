@@ -64,13 +64,13 @@ export function RemoveFriendButton({
           <AlertDialogCancel disabled={pending}>Cancel</AlertDialogCancel>
           <AlertDialogAction
             variant="destructive"
-            disabled={pending}
+            loading={pending}
             onClick={(event) => {
               event.preventDefault();
               confirmRemove();
             }}
           >
-            {pending ? "Removing…" : "Remove"}
+            Remove
           </AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>

@@ -61,8 +61,7 @@ export function MarkAsSettledPrompt({ groupId }: { groupId: string }) {
       <CardHeader>
         <CardTitle>Everyone&apos;s settled up</CardTitle>
         <CardDescription>
-          Mark as settled? Recent expenses will only show what happens after
-          this point. Earlier ones stay in history.
+          Mark as settled to move these expenses into history.
         </CardDescription>
       </CardHeader>
       <CardFooter className="justify-end gap-2">

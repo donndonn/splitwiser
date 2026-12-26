@@ -173,9 +173,8 @@ export function PhoneSection({
       <div className="space-y-2 px-4">
         {step.kind === "number" ? (
           <p className="text-xs text-muted-foreground">
-            We&apos;ll text you a code. US and Taiwan numbers only. Friends can
-            find you by this number; it&apos;s never shown to others. Saved as
-            soon as it&apos;s verified.
+            US and Taiwan numbers only. Friends can find you by this number;
+            it&apos;s never shown to others.
           </p>
         ) : (
           <p className="text-xs text-muted-foreground">
@@ -192,12 +191,12 @@ export function PhoneSection({
         )}
         <div className="grid grid-cols-2 gap-2">
           {step.kind === "number" ? (
-            <Button type="button" disabled={pending} onClick={sendNumber}>
-              {pending ? "Sending…" : "Send code"}
+            <Button type="button" loading={pending} onClick={sendNumber}>
+              Send code
             </Button>
           ) : (
-            <Button type="button" disabled={pending} onClick={confirmCode}>
-              {pending ? "Checking…" : "Verify"}
+            <Button type="button" loading={pending} onClick={confirmCode}>
+              Verify
             </Button>
           )}
           <Button

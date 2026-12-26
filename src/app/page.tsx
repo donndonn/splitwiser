@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
+import { ChevronRight } from "lucide-react";
 import { AddExpenseFab } from "@/components/add-expense-fab";
 import { UsersPlusIcon } from "@/components/users-plus-icon";
 import { AppBottomNav } from "@/components/app-bottom-nav";
@@ -69,8 +70,7 @@ export default async function HomePage() {
             <CardHeader>
               <CardTitle>No groups yet</CardTitle>
               <CardDescription>
-                Create a group from the header, or open an invite link someone
-                shared with you.
+                Create a group, or open an invite link.
               </CardDescription>
             </CardHeader>
           </Card>
@@ -81,16 +81,11 @@ export default async function HomePage() {
                 <li key={g.groupId}>
                   <Link
                     href={`/g/${g.groupId}`}
-                    className="flex min-h-16 items-center justify-between gap-3 px-4 py-3 transition-colors hover:bg-muted/40 focus-visible:bg-muted/40 focus-visible:outline-none"
+                    className="flex min-h-14 items-center gap-3 px-4 py-3 transition-colors hover:bg-muted/40 focus-visible:bg-muted/40 focus-visible:outline-none"
                   >
-                    <div className="min-w-0">
-                      <p className="truncate text-sm font-medium">
-                        {g.groupName}
-                      </p>
-                      <p className="truncate text-xs text-muted-foreground">
-                        as {g.displayName}
-                      </p>
-                    </div>
+                    <p className="min-w-0 flex-1 truncate text-sm font-medium">
+                      {g.groupName}
+                    </p>
                     <p
                       className={cn(
                         "shrink-0 text-sm",
@@ -107,6 +102,10 @@ export default async function HomePage() {
                           ? `+${formatMoney(g.netCents, g.currency)}`
                           : formatMoney(g.netCents, g.currency)}
                     </p>
+                    <ChevronRight
+                      className="size-4 shrink-0 text-muted-foreground"
+                      aria-hidden="true"
+                    />
                   </Link>
                 </li>
               ))}

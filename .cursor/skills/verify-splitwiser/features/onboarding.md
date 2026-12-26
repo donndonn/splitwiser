@@ -26,8 +26,8 @@ Preconditions:
 
 - **Messages.** Signed out, open `/signin?error=invite_required`. An alert says `No Splitwiser account was found. New users need a group invitation link to sign up…`. Open `/signin?error=full`. The alert says `Splitwiser is currently full…`. Screenshot `onboarding-full.png`.
 - **Invitation page signed out.** Open the `/join/…` path. Card title `Join <GROUP_NAME_PREFIX> Cabin` with `Continue with Google`, `Continue with Apple`, and `Verification sign-in`. Do not choose the provider buttons. Screenshot `onboarding-join-signed-out.png`.
-- **Pending account is gated.** Choose `Verification sign-in` and sign in with `VERIFY_CAROL_EMAIL`. The app returns to the join page (`Who are you joining as?`). Open `/`, `/friends`, and `/new` directly. Each lands on `/onboarding` with heading `Finish joining` and button `Sign out` (seeded Carol has no signup link to resume). Screenshot `onboarding-recovery.png`.
-- **Join.** Open the `/join/…` path again. Choose `Join as` with name `Carol`, then `Join group`. The group home opens. `/friends` now loads normally. On Alice's Members panel the count reads `1 of 15 joins used` (or one more than before).
+- **Pending account is gated.** Choose `Verification sign-in` and sign in with `VERIFY_CAROL_EMAIL`. The app returns to the join page (`Choose your name`). Open `/`, `/friends`, and `/new` directly. Each lands on `/onboarding` with heading `Finish joining` and button `Sign out` (seeded Carol has no signup link to resume). Screenshot `onboarding-recovery.png`.
+- **Join.** Open the `/join/…` path again. Fill the name field with `Carol`, then `Join group`. The group home opens. `/friends` now loads normally. On Alice's Members panel the count reads `1 of 15 joins used` (or one more than before).
 - **Proof.** Save the two messages, the recovery page, and the group home after joining.
 
 ## Gotchas

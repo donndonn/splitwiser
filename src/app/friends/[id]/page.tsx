@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { eq } from "drizzle-orm";
 import { notFound } from "next/navigation";
-import { ChevronRight, WalletCards } from "lucide-react";
+import { ChevronRight } from "lucide-react";
 import { AppBottomNav } from "@/components/app-bottom-nav";
 import { AppShell } from "@/components/app-shell";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -70,7 +70,7 @@ export default async function FriendDetailPage({
             <div className="mt-2 space-y-0.5">
               {balances.length === 0 ? (
                 <p className="text-sm text-muted-foreground">
-                  You are settled up.
+                  Settled up
                 </p>
               ) : (
                 balances.map(([currency, netCents]) => (
@@ -92,17 +92,12 @@ export default async function FriendDetailPage({
         </section>
 
         <section aria-labelledby="shared-groups-heading">
-          <div className="mb-3 flex items-baseline justify-between gap-3">
-            <h2 id="shared-groups-heading" className="text-sm font-semibold">
-              Shared groups
-            </h2>
-            <span className="text-xs text-muted-foreground tabular-nums">
-              {sharedGroups.length}
-            </span>
-          </div>
+          <h2 id="shared-groups-heading" className="mb-3 text-sm font-semibold">
+            Shared groups
+          </h2>
           {sharedGroups.length === 0 ? (
             <p className="rounded-2xl bg-card px-4 py-6 text-sm text-muted-foreground ring-1 ring-foreground/[0.07]">
-              You and {name} aren&apos;t in any groups together yet.
+              No shared groups
             </p>
           ) : (
             <div className={groupedListClass}>
@@ -111,18 +106,10 @@ export default async function FriendDetailPage({
                   <li key={group.groupId}>
                     <Link
                       href={`/g/${group.groupId}/balances`}
-                      className="flex min-h-20 items-center gap-3 px-4 py-3 transition-colors hover:bg-muted/40 focus-visible:bg-muted/40 focus-visible:outline-none"
+                      className="flex min-h-14 items-center gap-3 px-4 py-3 transition-colors hover:bg-muted/40 focus-visible:bg-muted/40 focus-visible:outline-none"
                     >
-                      <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-accent text-accent-foreground">
-                        <WalletCards className="size-5" aria-hidden="true" />
-                      </span>
-                      <span className="min-w-0 flex-1">
-                        <span className="block truncate text-sm font-medium">
-                          {group.groupName}
-                        </span>
-                        <span className="block text-xs text-muted-foreground">
-                          Shared group
-                        </span>
+                      <span className="min-w-0 flex-1 truncate text-sm font-medium">
+                        {group.groupName}
                       </span>
                       <span
                         className={cn(

@@ -8,7 +8,6 @@ import {
   ChevronDown,
   ChevronLeft,
   ChevronRight,
-  CircleCheck,
   ImageIcon,
   Minus,
   NotebookPen,
@@ -19,6 +18,7 @@ import {
   Users,
   X,
 } from "lucide-react";
+import { SubmitButton } from "@/components/submit-button";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -548,14 +548,60 @@ export function ExpenseForm({
     itemizedPreview.itemSubtotalCents,
   ]);
 
-  const remainder =
-    simplePreview?.ok && mode === "exact"
-      ? simplePreview.total -
-        simplePreview.splits.reduce(
-          (sum, result) => sum + result.amountCents,
-          0,
-        )
-      : null;
+  // Total minus what's been entered; null while the total isn't a number.
+  let remainder: number | null = null;
+  if (entryMode === "simple" && mode === "exact") {
+    try {
+      remainder = members
+        .filter((member) => included[member.id])
+        .reduce(
+          (left, member) => left - parseMoneyField(weights[member.id] ?? ""),
+          parseAmountToCents(amount),
+        );
+    } catch {
+      remainder = null;
+    }
+  }
+
+  /** Starts a new mode from an even split, the same as receipt items do. */
+  function changeSplitMode(next: SplitMode) {
+    setMode(next);
+    if (next === mode || next === "equal") return;
+    const ids = members
+      .filter((member) => included[member.id])
+      .map((member) => member.id);
+    let total: number | null = next === "percent" ? 10_000 : null;
+    if (next === "exact") {
+      try {
+        total = parseAmountToCents(amount);
+      } catch {
+        total = null;
+      }
+    }
+    const even =
+      total == null || total < 0 || ids.length === 0
+        ? null
+        : allocateSplits(
+            total,
+            "equal",
+            ids.map((memberId) => ({ memberId, weight: 1 })),
+          );
+    // Shares also covers people left out, so adding them back counts as one.
+    setWeights(
+      Object.fromEntries(
+        (next === "shares" ? members.map((member) => member.id) : ids).map((id, index) => [
+          id,
+          next === "shares"
+            ? "1"
+            : even == null
+              ? ""
+              : next === "exact"
+                ? formatCents(even[index].amountCents)
+                : String(even[index].amountCents / 100),
+        ]),
+      ),
+    );
+  }
 
   const canSubmit =
     entryMode === "simple" ? !!simplePreview?.ok : itemizedPreview.ok;
@@ -960,7 +1006,7 @@ export function ExpenseForm({
         </div>
         {entryMode === "itemized" && (
           <p className="text-xs text-muted-foreground">
-            Items + tax + tip. Adjust them in the split.
+            Items + tax + tip
           </p>
         )}
 
@@ -1075,16 +1121,14 @@ export function ExpenseForm({
       <Sheet open={payerPickerOpen} onOpenChange={setPayerPickerOpen}>
         <SheetContent
           side="bottom"
+          aria-describedby={undefined}
           className="mx-auto max-h-[85vh] max-w-lg rounded-t-3xl border-border/70"
           showCloseButton={false}
         >
           <SheetHeader className="px-5 pt-5">
             <SheetTitle className="text-xl font-semibold tracking-tight">
-              Choose payer
+              Paid by
             </SheetTitle>
-            <SheetDescription>
-              Who paid for this expense?
-            </SheetDescription>
           </SheetHeader>
           <div className="overflow-hidden rounded-2xl border border-border/80 bg-card mx-4">
             {members.map((member) => {
@@ -1219,7 +1263,7 @@ export function ExpenseForm({
                             });
                           } else {
                             setEntryMode("simple");
-                            setMode(value as SplitMode);
+                            changeSplitMode(value as SplitMode);
                           }
                         }}
                       >
@@ -1227,30 +1271,6 @@ export function ExpenseForm({
                       </button>
                     );
                   })}
-                </div>
-                <div className="px-2 text-center">
-                  <h3 className="text-lg font-semibold tracking-tight">
-                    {entryMode === "itemized"
-                      ? "Split by receipt item"
-                      : mode === "equal"
-                        ? "Split equally"
-                        : mode === "exact"
-                          ? "Split by exact amounts"
-                          : mode === "percent"
-                            ? "Split by percentage"
-                            : "Split by shares"}
-                  </h3>
-                  <p className="mt-1 text-sm text-muted-foreground">
-                    {entryMode === "itemized"
-                      ? "Add receipt items and choose who shared each one."
-                      : mode === "equal"
-                        ? "Choose who owes an equal share."
-                        : mode === "exact"
-                          ? "Enter the exact amount each person owes."
-                          : mode === "percent"
-                            ? "Assign percentages that add up to 100%."
-                            : "Use relative shares for families, nights, or portions."}
-                  </p>
                 </div>
               </section>
 
@@ -1322,16 +1342,12 @@ export function ExpenseForm({
                   : "bg-destructive/10 text-destructive",
               )}
             >
-              Remainder: {formatCents(remainder)}{" "}
-              {remainder === 0 ? "(balanced)" : "(must be 0.00)"}
+              {remainder === 0
+                ? "Adds up to the total"
+                : `${formatMoney(Math.abs(remainder), currency)} ${remainder > 0 ? "left" : "over"}`}
             </p>
           )}
-          {mode === "percent" && (
-            <p className="rounded-xl bg-muted px-3 py-2 text-sm text-muted-foreground">
-              Percentages must sum to 100.
-            </p>
-          )}
-          {simplePreview && !simplePreview.ok && (
+          {simplePreview && !simplePreview.ok && !(mode === "exact" && remainder) && (
             <p className="rounded-xl bg-destructive/10 px-3 py-2 text-sm text-destructive">
               {simplePreview.message}
             </p>
@@ -1339,37 +1355,6 @@ export function ExpenseForm({
         </div>
               ) : (
         <div className="space-y-4">
-          <section className="rounded-2xl bg-accent/65 px-3.5 py-3 text-accent-foreground">
-            <div className="flex items-start justify-between gap-3">
-              <div className="min-w-0">
-                <p className="text-xs font-medium text-accent-foreground/80">
-                  Receipt total · {currency}
-                </p>
-                <p className="mt-0.5 text-2xl font-semibold tracking-tight tabular-nums">
-                  {formatMoney(
-                    itemizedPreview.printedTotalCents ??
-                      itemizedPreview.itemSubtotalCents,
-                    currency,
-                  )}
-                </p>
-              </div>
-              {splitStatus === "balanced" && (
-                <p className="flex items-center gap-1 pt-0.5 text-xs font-medium">
-                  <CircleCheck className="size-3.5" />
-                  Ready
-                </p>
-              )}
-            </div>
-            <p className="mt-1.5 text-xs text-accent-foreground/75">
-              Items {formatMoney(itemizedPreview.itemSubtotalCents, currency)}
-              {" · "}
-              Tax{" "}
-              {taxCents == null ? "—" : formatMoney(taxCents, currency)}
-              {" · "}
-              Tip {tipCents == null ? "—" : formatMoney(tipCents, currency)}
-            </p>
-          </section>
-
           <section className="space-y-2">
             <div className="flex items-center gap-2 px-0.5">
               <Label className="shrink-0">Receipt items</Label>
@@ -1414,10 +1399,7 @@ export function ExpenseForm({
             {items.length === 0 ? (
               <div className="rounded-2xl border border-dashed border-border bg-card/60 px-5 py-8 text-center">
                 <ReceiptText className="mx-auto mb-2 size-7 text-muted-foreground" />
-                <p className="text-sm font-medium">Your receipt is empty</p>
-                <p className="mt-1 text-xs text-muted-foreground">
-                  Add each course or purchase separately.
-                </p>
+                <p className="text-sm font-medium">No items</p>
               </div>
             ) : (
               <div className="overflow-hidden rounded-2xl bg-card shadow-sm shadow-foreground/[0.04] ring-1 ring-foreground/[0.07]">
@@ -1733,10 +1715,34 @@ export function ExpenseForm({
                 </div>
               </div>
               <p className="text-[11px] text-muted-foreground">
-                Percentages apply to the items subtotal. Tax and tip are shared
-                in proportion to each person’s items.
+                Tax and tip are shared in proportion to each person’s items.
               </p>
             </div>
+          </section>
+
+          <section className="rounded-2xl bg-accent/65 px-3.5 py-3 text-accent-foreground">
+            <div className="flex items-start justify-between gap-3">
+              <div className="min-w-0">
+                <p className="text-xs font-medium text-accent-foreground/80">
+                  Receipt total · {currency}
+                </p>
+                <p className="mt-0.5 text-2xl font-semibold tracking-tight tabular-nums">
+                  {formatMoney(
+                    itemizedPreview.printedTotalCents ??
+                      itemizedPreview.itemSubtotalCents,
+                    currency,
+                  )}
+                </p>
+              </div>
+            </div>
+            <p className="mt-1.5 text-xs text-accent-foreground/75">
+              Items {formatMoney(itemizedPreview.itemSubtotalCents, currency)}
+              {" · "}
+              Tax{" "}
+              {taxCents == null ? "—" : formatMoney(taxCents, currency)}
+              {" · "}
+              Tip {tipCents == null ? "—" : formatMoney(tipCents, currency)}
+            </p>
           </section>
 
           {itemizedPreview.ok && (
@@ -1788,7 +1794,7 @@ export function ExpenseForm({
             >
               <SheetHeader className="px-5 pt-5">
                 <SheetTitle className="text-xl font-semibold tracking-tight">
-                  Who shared this?
+                  Split item
                 </SheetTitle>
                 <SheetDescription className="break-words whitespace-normal">
                   {activeAssignmentItem?.description || "Receipt item"}
@@ -1848,10 +1854,6 @@ export function ExpenseForm({
 
                   {activeAssignmentItem.portions ? (
                     <div className="space-y-3 pb-2">
-                      <p className="px-1 text-xs text-muted-foreground">
-                        Choose who shared each one. Each portion is split only
-                        among its own people.
-                      </p>
                       {activeAssignmentItem.portions.map((portion, portionIndex) => {
                         const portions = activeAssignmentItem.portions ?? [];
                         const setPortion = (memberIds: string[]) => {
@@ -1954,7 +1956,7 @@ export function ExpenseForm({
                       <div
                         role="radiogroup"
                         aria-label="Split this item"
-                        className="mb-2 grid grid-cols-4 gap-1 rounded-xl bg-secondary/70 p-1"
+                        className="mb-3 grid grid-cols-4 gap-1 rounded-xl bg-secondary/70 p-1"
                       >
                         {ITEM_SPLIT_MODES.map(([value, label]) => {
                           const selected =
@@ -1982,16 +1984,6 @@ export function ExpenseForm({
                           );
                         })}
                       </div>
-                      <p className="mb-3 px-1 text-xs text-muted-foreground">
-                        {
-                          {
-                            equal: "Split evenly among the people who shared it.",
-                            exact: "Enter exactly how much each person owes.",
-                            percent: "Enter percentages that add up to 100%.",
-                            shares: "Give bigger shares to people who had more.",
-                          }[activeAssignmentItem.splitMode ?? "equal"]
-                        }
-                      </p>
                       {(activeAssignmentItem.splitMode ?? "equal") === "equal" ? (
                   <>
                       <button
@@ -2014,13 +2006,8 @@ export function ExpenseForm({
                         <span className="flex size-10 items-center justify-center rounded-xl bg-primary text-primary-foreground">
                           <Users className="size-5" />
                         </span>
-                        <span className="min-w-0 flex-1">
-                          <span className="block text-sm font-semibold">
-                            Shared by everyone
-                          </span>
-                          <span className="block text-xs opacity-70">
-                            Split this course across the whole group
-                          </span>
+                        <span className="min-w-0 flex-1 text-sm font-semibold">
+                          Everyone
                         </span>
                         {activeAssignmentItem.memberIds.length === members.length &&
                           members.length > 0 && <Check className="size-5" />}
@@ -2191,13 +2178,8 @@ export function ExpenseForm({
                   alt="Receipt preview"
                   className="size-9 shrink-0 rounded-lg object-cover"
                 />
-                <span className="min-w-0 flex-1">
-                  <span className="block text-sm font-medium">
-                    Receipt photo attached
-                  </span>
-                  <span className="block text-xs text-muted-foreground">
-                    Only group members can view it
-                  </span>
+                <span className="min-w-0 flex-1 text-sm font-medium">
+                  Receipt photo
                 </span>
                 <Button
                   type="button"
@@ -2224,15 +2206,10 @@ export function ExpenseForm({
                 <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-secondary text-muted-foreground">
                   <ImageIcon className="size-4" />
                 </span>
-                <span className="min-w-0 flex-1">
-                  <span className="block text-sm">
-                    {receiptBusy
-                      ? "Compressing photo…"
-                      : "Attach receipt photo (optional)"}
-                  </span>
-                  <span className="block text-xs text-muted-foreground">
-                    Stored privately for group members
-                  </span>
+                <span className="min-w-0 flex-1 text-sm">
+                  {receiptBusy
+                    ? "Compressing photo…"
+                    : "Attach receipt photo (optional)"}
                 </span>
                 <Plus className="size-4 shrink-0 text-muted-foreground" />
               </button>
@@ -2256,14 +2233,13 @@ export function ExpenseForm({
             {error}
           </p>
         )}
-        <Button
-          type="submit"
+        <SubmitButton
           size="lg"
           className="w-full"
           disabled={!canSubmit || receiptBusy}
         >
           {submitLabel}
-        </Button>
+        </SubmitButton>
       </div>
     </form>
   );

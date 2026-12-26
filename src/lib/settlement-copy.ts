@@ -42,7 +42,7 @@ export function paymentActionLabel(
   toName: string,
 ): string {
   const from = memberLabel(fromMemberId, currentMemberId, fromName);
-  const to = memberLabel(toMemberId, currentMemberId, toName);
+  const to = toMemberId === currentMemberId ? "you" : toName;
   const verb = fromMemberId === currentMemberId ? "pay" : "pays";
   return `${from} ${verb} ${to}`;
 }

@@ -51,7 +51,7 @@ describe("install sheet copy", () => {
   it("names the sheet and the Safari share path", () => {
     expect(INSTALL_SHEET_TITLE).toBe("Install Splitwiser");
     expect(INSTALL_SHEET_BODY).toBe(
-      "For the best experience, add Splitwiser to your home screen.",
+      "Add Splitwiser to your home screen.",
     );
     expect(IOS_INSTALL_STEPS).toEqual([
       "Open the browser menu (⋯) at the bottom of the screen.",

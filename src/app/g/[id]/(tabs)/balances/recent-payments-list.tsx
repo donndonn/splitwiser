@@ -116,21 +116,21 @@ export function RecentPaymentsList({
             <AlertDialogTitle>Undo this payment?</AlertDialogTitle>
             <AlertDialogDescription>
               {pendingDelete
-                ? `${pendingDelete.fromName} → ${pendingDelete.toName} · ${formatMoney(pendingDelete.amountCents, currency)} will go back on the group balances.`
-                : "This payment will go back on the group balances."}
+                ? `${pendingDelete.fromName} → ${pendingDelete.toName} · ${formatMoney(pendingDelete.amountCents, currency)}`
+                : ""}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel disabled={pending}>Cancel</AlertDialogCancel>
             <AlertDialogAction
               variant="destructive"
-              disabled={pending}
+              loading={pending}
               onClick={(event) => {
                 event.preventDefault();
                 confirmReverse();
               }}
             >
-              {pending ? "Undoing…" : "Undo"}
+              Undo
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

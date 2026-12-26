@@ -1,9 +1,10 @@
 import Link from "next/link";
 import { eq } from "drizzle-orm";
+import { ChevronRight } from "lucide-react";
 import { AppBottomNav } from "@/components/app-bottom-nav";
 import { AppShell } from "@/components/app-shell";
+import { SubmitButton } from "@/components/submit-button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { Button } from "@/components/ui/button";
 import {
   Card,
   CardDescription,
@@ -78,14 +79,14 @@ export default async function FriendsPage() {
                     </p>
                   </div>
                   <form action={acceptFriendRequestAction.bind(null, req.id)}>
-                    <Button type="submit" size="sm">
+                    <SubmitButton size="sm">
                       Accept
-                    </Button>
+                    </SubmitButton>
                   </form>
                   <form action={declineFriendRequestAction.bind(null, req.id)}>
-                    <Button type="submit" size="sm" variant="ghost">
+                    <SubmitButton size="sm" variant="ghost">
                       Decline
-                    </Button>
+                    </SubmitButton>
                   </form>
                 </li>
               ))}
@@ -112,14 +113,11 @@ export default async function FriendsPage() {
                     <p className="truncate font-medium">
                       {req.user.displayName}
                     </p>
-                    <p className="truncate text-sm text-muted-foreground">
-                      Pending
-                    </p>
                   </div>
                   <form action={cancelFriendRequestAction.bind(null, req.id)}>
-                    <Button type="submit" size="sm" variant="ghost">
+                    <SubmitButton size="sm" variant="ghost">
                       Cancel
-                    </Button>
+                    </SubmitButton>
                   </form>
                 </li>
               ))}
@@ -132,7 +130,7 @@ export default async function FriendsPage() {
             <CardHeader>
               <CardTitle>No friends yet</CardTitle>
               <CardDescription>
-                Search by email or @username to send a friend request.
+                Search by email, phone, or @username.
               </CardDescription>
             </CardHeader>
           </Card>
@@ -161,6 +159,10 @@ export default async function FriendsPage() {
                       </p>
                     </div>
                     <FriendBalance nets={balanceNets.get(friend.id) ?? []} />
+                    <ChevronRight
+                      className="size-4 shrink-0 text-muted-foreground"
+                      aria-hidden="true"
+                    />
                   </Link>
                 </li>
               ))}

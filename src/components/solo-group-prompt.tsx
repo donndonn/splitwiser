@@ -40,9 +40,6 @@ export function SoloGroupGate({
           <Users className="size-6 text-muted-foreground" />
         </div>
         <h2 className="text-lg font-semibold">Add someone to split with</h2>
-        <p className="text-sm text-muted-foreground">
-          You&apos;re the only one in this group so far.
-        </p>
       </div>
 
       {isAdmin ? (

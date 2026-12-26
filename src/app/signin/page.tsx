@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { redirect } from "next/navigation";
 import { signIn } from "@/auth";
 import { AppShell } from "@/components/app-shell";
@@ -47,13 +46,6 @@ export default async function SignInPage({
   return (
     <AppShell title="Sign in" backHref="/">
       <div className="mx-auto flex max-w-sm flex-col gap-6 py-8 text-center">
-        <div className="space-y-2">
-          <h2 className="text-xl font-semibold">Welcome back</h2>
-          <p className="text-sm text-muted-foreground">
-            Sign in with Google or Apple. New to Splitwiser? Open the group
-            invitation link someone shared with you to sign up.
-          </p>
-        </div>
         {errorMessage ? (
           <p
             role="alert"
@@ -107,13 +99,13 @@ export default async function SignInPage({
             </Button>
           </form>
         ) : null}
+        <p className="text-sm text-muted-foreground">
+          New accounts need a group invitation link.
+        </p>
         <p className="text-xs text-muted-foreground">
           By continuing you agree to use this app for personal expense
           splitting with people you trust.
         </p>
-        <Button asChild variant="ghost">
-          <Link href="/">Cancel</Link>
-        </Button>
       </div>
     </AppShell>
   );

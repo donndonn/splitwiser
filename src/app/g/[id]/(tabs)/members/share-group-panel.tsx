@@ -36,13 +36,13 @@ const accessCopy = {
   view: {
     label: "Can view",
     title: "View-only link",
-    hint: "See expenses and balances, and pay on Venmo. No account needed.",
+    hint: "No account needed.",
     shareText: "See what you owe in our Splitwiser group",
   },
   join: {
     label: "Can join",
     title: "Join link",
-    hint: "Everything above, plus sign in to join and add expenses. Lasts 30 days or 15 joins.",
+    hint: "Requires sign-in. Lasts 30 days or 15 joins.",
     shareText: "Join this Splitwiser group",
   },
 } as const;
@@ -135,8 +135,7 @@ export function ShareGroupPanel({
       <div className="space-y-1">
         <h3 className="text-sm font-medium">Share group</h3>
         <p className="text-xs text-muted-foreground">
-          Anyone with a link can see member names, expenses with their items
-          and receipt photos, and balances. Comments stay hidden.
+          Anyone with a link can see members, expenses, receipts, and balances.
         </p>
       </div>
 
@@ -209,12 +208,10 @@ export function ShareGroupPanel({
           <Button
             type="button"
             className="w-full"
-            disabled={pending}
+            loading={pending}
             onClick={() => run(createAccess, "create")}
           >
-            {pending
-              ? "Creating…"
-              : `Create ${accessCopy[createAccess].title.toLowerCase()}`}
+            {`Create ${accessCopy[createAccess].title.toLowerCase()}`}
           </Button>
         </div>
       ) : null}
@@ -234,8 +231,8 @@ export function ShareGroupPanel({
             </AlertDialogTitle>
             <AlertDialogDescription>
               {confirm?.change === "reset"
-                ? "The current link stops working right away and a new one is created. People who already joined stay in the group."
-                : "The current link stops working right away. People who already joined stay in the group."}
+                ? "The current link stops working and a new one is created."
+                : "The link stops working. Current members stay in the group."}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>

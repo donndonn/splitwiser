@@ -111,14 +111,12 @@ export function LinkAccountDialog({
         <DialogHeader>
           <DialogTitle>Link {memberName} to an account</DialogTitle>
           <DialogDescription>
-            They&apos;ll join this group as {memberName} and keep its expenses
-            and balances. Removing them later unlinks the account.
+            They join as {memberName} and take over its balance.
           </DialogDescription>
         </DialogHeader>
         {empty ? (
           <p className="text-sm text-muted-foreground">
-            Only your friends and people in your other groups can be linked.
-            Nobody else is available yet.
+            No friends or people from your other groups to link.
           </p>
         ) : (
           <div className="max-h-[60vh] space-y-4 overflow-y-auto">

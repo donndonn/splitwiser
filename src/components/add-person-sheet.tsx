@@ -15,7 +15,6 @@ import { Input } from "@/components/ui/input";
 import {
   Sheet,
   SheetContent,
-  SheetDescription,
   SheetHeader,
   SheetTitle,
 } from "@/components/ui/sheet";
@@ -117,19 +116,18 @@ export function AddPersonPanel({
         <div className="space-y-1">
           <p className="text-sm font-medium">{invitee.displayName} added</p>
           <p className="text-sm text-muted-foreground">
-            Send them the invite link. When they join, they pick their name and
-            see everything they&apos;re part of.
+            Send them the invite link to join.
           </p>
         </div>
         <div className="flex flex-col gap-2">
           <Button
             type="button"
             className="gap-2"
-            disabled={pending}
+            loading={pending}
             onClick={shareInvite}
           >
             <Share2 className="size-4" />
-            {pending ? "Preparing link…" : "Share invite link"}
+            Share invite link
           </Button>
           <Button
             type="button"
@@ -185,14 +183,12 @@ export function AddPersonPanel({
 
       <section className="space-y-2">
         <h3 className="text-sm font-medium">By name</h3>
-        <p className="text-xs text-muted-foreground">
-          Not on Splitwiser yet? Add their name and send them the invite link.
-        </p>
         <form onSubmit={addByName} className="flex gap-2">
           <Input
             name="displayName"
             value={name}
             onChange={(e) => setName(e.target.value)}
+            aria-label="Name"
             placeholder="Name"
             autoComplete="off"
             required
@@ -223,16 +219,14 @@ export function AddPersonSheet({
     <Sheet open={open} onOpenChange={onOpenChange}>
       <SheetContent
         side="bottom"
+        aria-describedby={undefined}
         className={cn(
           "mx-auto max-h-[min(36rem,90vh)] max-w-lg overflow-y-auto rounded-t-3xl border-border/70",
           "pb-[max(1.25rem,env(safe-area-inset-bottom))]",
         )}
       >
         <SheetHeader className="pr-12">
-          <SheetTitle>Add someone</SheetTitle>
-          <SheetDescription>
-            They join this group and can be part of the split.
-          </SheetDescription>
+          <SheetTitle>Add person</SheetTitle>
         </SheetHeader>
         <div className="px-4 pb-2">
           {/* Mounted only while open, so each opening starts fresh with its prefill. */}

@@ -158,7 +158,7 @@ export function ScanReceipt({
 
         <div className="space-y-1">
           <h2 className="text-lg font-semibold tracking-tight">
-            How should we split this?
+            Split receipt
           </h2>
           <p className="text-sm text-muted-foreground">
             {receipt.merchant?.trim() || "Receipt"} · {currency}{" "}
@@ -173,34 +173,29 @@ export function ScanReceipt({
           <Button
             type="button"
             size="lg"
-            className="h-auto justify-start gap-3 px-4 py-4"
+            className="h-auto min-h-14 justify-start gap-3 px-4 py-3"
             disabled={pending}
             onClick={() => chooseMode("split")}
           >
             <Split className="size-5 shrink-0" />
-            <span className="flex flex-col items-start gap-0.5 text-left">
-              <span className="font-medium">Split equally</span>
-              <span className="text-xs font-normal opacity-80">
-                Share the total among everyone
-              </span>
-            </span>
+            Split equally
           </Button>
           <Button
             type="button"
             size="lg"
             variant="outline"
-            className="h-auto justify-start gap-3 px-4 py-4"
+            className="h-auto min-h-14 justify-start gap-3 px-4 py-3"
             disabled={pending || receipt.items.length === 0}
             onClick={() => chooseMode("assign")}
           >
             <ListChecks className="size-5 shrink-0" />
             <span className="flex flex-col items-start gap-0.5 text-left">
               <span className="font-medium">Assign items</span>
-              <span className="text-xs font-normal text-muted-foreground">
-                {receipt.items.length === 0
-                  ? "No line items found on this receipt"
-                  : "Decide who shared each line item"}
-              </span>
+              {receipt.items.length === 0 ? (
+                <span className="text-xs font-normal text-muted-foreground">
+                  No items found on this receipt
+                </span>
+              ) : null}
             </span>
           </Button>
         </div>
@@ -210,14 +205,6 @@ export function ScanReceipt({
 
   return (
     <div className="space-y-4">
-      <div className="space-y-1">
-        <h2 className="text-lg font-semibold tracking-tight">Scan a receipt</h2>
-        <p className="text-sm text-muted-foreground">
-          We&apos;ll read the total and line items, then you choose how to
-          split. Photos are compressed and stored privately with the expense.
-        </p>
-      </div>
-
       {previewUrl ? (
         <div className="relative overflow-hidden rounded-2xl border border-border/80 bg-muted">
           {/* eslint-disable-next-line @next/next/no-img-element */}

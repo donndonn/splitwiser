@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { Check, Clock, MoreVertical, UserPlus } from "lucide-react";
+import { MoreVertical, UserPlus } from "lucide-react";
 import { toast } from "sonner";
 import { sendFriendRequestAction } from "@/app/friends/actions";
 import {
@@ -15,7 +15,6 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -68,6 +67,14 @@ export function MemberRow({
   const [pending, startTransition] = useTransition();
   const [friendPending, startFriendTransition] = useTransition();
 
+  const subtitle = [
+    member.username ? `@${member.username}` : null,
+    member.isAdmin ? "Admin" : null,
+    member.isPlaceholder ? "Not joined" : null,
+  ]
+    .filter(Boolean)
+    .join(" · ");
+
   function handleFriendAction() {
     if (!member.userId || !member.friendStatus) return;
     const targetUserId = member.userId;
@@ -103,24 +110,8 @@ export function MemberRow({
             {member.displayName}
             {isSelf ? " (you)" : ""}
           </p>
-          {member.username && (
-            <p className="truncate text-xs text-muted-foreground">
-              @{member.username}
-            </p>
-          )}
-          {(member.isAdmin || member.isPlaceholder) && (
-            <div className="mt-0.5 flex gap-1">
-              {member.isAdmin && (
-                <Badge variant="secondary" className="h-4 px-1.5 text-[10px]">
-                  Admin
-                </Badge>
-              )}
-              {member.isPlaceholder && (
-                <Badge variant="outline" className="h-4 px-1.5 text-[10px]">
-                  Placeholder
-                </Badge>
-              )}
-            </div>
+          {subtitle && (
+            <p className="truncate text-xs text-muted-foreground">{subtitle}</p>
           )}
           {link && link.suggested.length > 0 && (
             <button
@@ -140,7 +131,7 @@ export function MemberRow({
             type="button"
             size="sm"
             variant="outline"
-            disabled={friendPending}
+            loading={friendPending}
             onClick={handleFriendAction}
           >
             <UserPlus />
@@ -151,7 +142,7 @@ export function MemberRow({
           <Button
             type="button"
             size="sm"
-            disabled={friendPending}
+            loading={friendPending}
             onClick={handleFriendAction}
           >
             <UserPlus />
@@ -159,16 +150,7 @@ export function MemberRow({
           </Button>
         )}
         {!isSelf && member.userId && member.friendStatus === "outgoing" && (
-          <Button type="button" size="sm" variant="ghost" disabled>
-            <Clock />
-            Requested
-          </Button>
-        )}
-        {!isSelf && member.userId && member.friendStatus === "friends" && (
-          <Button type="button" size="sm" variant="ghost" disabled>
-            <Check />
-            Friends
-          </Button>
+          <span className="text-xs text-muted-foreground">Requested</span>
         )}
 
         {(canRename || canRemove || link) && (
@@ -261,7 +243,7 @@ export function MemberRow({
                 autoFocus
                 required
               />
-              <Button type="submit" disabled={pending}>
+              <Button type="submit" loading={pending}>
                 Save
               </Button>
             </form>
@@ -277,14 +259,14 @@ export function MemberRow({
                 Remove {member.displayName}?
               </AlertDialogTitle>
               <AlertDialogDescription>
-                They&apos;ll lose access to this group. Expense history is
-                kept.
+                They lose access. Their expenses stay.
               </AlertDialogDescription>
             </AlertDialogHeader>
             <AlertDialogFooter>
               <AlertDialogCancel>Cancel</AlertDialogCancel>
               <AlertDialogAction
-                disabled={pending}
+                variant="destructive"
+                loading={pending}
                 onClick={(e) => {
                   e.preventDefault();
                   startTransition(async () => {

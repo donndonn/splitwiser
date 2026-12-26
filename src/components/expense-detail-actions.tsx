@@ -113,20 +113,20 @@ export function ExpenseDetailActions({
           <AlertDialogHeader>
             <AlertDialogTitle>Delete “{description}”?</AlertDialogTitle>
             <AlertDialogDescription>
-              “{description}” will be deleted.
+              You can restore it from Activity.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel disabled={pending}>Cancel</AlertDialogCancel>
             <AlertDialogAction
               variant="destructive"
-              disabled={pending}
+              loading={pending}
               onClick={(event) => {
                 event.preventDefault();
                 confirmDelete();
               }}
             >
-              {pending ? "Deleting…" : "Delete"}
+              Delete
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

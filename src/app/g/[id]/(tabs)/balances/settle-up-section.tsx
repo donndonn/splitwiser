@@ -310,9 +310,8 @@ export function SettleUpSection({
           <AlertDialogHeader>
             <AlertDialogTitle>Settle the group?</AlertDialogTitle>
             <AlertDialogDescription>
-              This records the suggested payments and zeros everyone&apos;s
-              balance. Continue only after the money has moved, or if
-              you&apos;ve agreed to call it even.
+              Records these payments and sets every balance to zero. No money
+              is sent.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <ul className="max-h-48 space-y-1.5 overflow-y-auto text-sm">
@@ -333,13 +332,13 @@ export function SettleUpSection({
           <AlertDialogFooter>
             <AlertDialogCancel disabled={pending}>Cancel</AlertDialogCancel>
             <AlertDialogAction
-              disabled={pending}
+              loading={pending}
               onClick={(event) => {
                 event.preventDefault();
                 confirmSettleGroup();
               }}
             >
-              {pending ? "Settling…" : "Settle group"}
+              Settle group
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
@@ -356,20 +355,20 @@ export function SettleUpSection({
             <AlertDialogTitle>Record this payment?</AlertDialogTitle>
             <AlertDialogDescription>
               {pendingSuggestion
-                ? `${labelFor(pendingSuggestion)} ${formatMoney(pendingSuggestion.amountCents, currency)}. This will update the group balances.`
-                : "This will update the group balances."}
+                ? `${labelFor(pendingSuggestion)} ${formatMoney(pendingSuggestion.amountCents, currency)}`
+                : ""}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel disabled={pending}>Cancel</AlertDialogCancel>
             <AlertDialogAction
-              disabled={pending}
+              loading={pending}
               onClick={(event) => {
                 event.preventDefault();
                 confirmRecordSuggestion();
               }}
             >
-              {pending ? "Saving…" : "Record"}
+              Record
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
@@ -379,10 +378,7 @@ export function SettleUpSection({
         <SheetContent side="bottom" className="mx-auto max-w-lg">
           <SheetHeader>
             <SheetTitle>Record a payment</SheetTitle>
-            <SheetDescription>
-              Log money that already changed hands. This is not a bank
-              transfer.
-            </SheetDescription>
+            <SheetDescription>No money is sent.</SheetDescription>
           </SheetHeader>
           <div className="px-4 pb-8">
             <RecordPaymentForm
@@ -405,15 +401,15 @@ export function SettleUpSection({
           if (!open) setSelectedRowId(null);
         }}
       >
-        <SheetContent side="bottom" className="mx-auto max-w-lg">
+        <SheetContent
+          side="bottom"
+          aria-describedby={undefined}
+          className="mx-auto max-w-lg"
+        >
           <SheetHeader>
             <SheetTitle>
               {selectedRow ? `Payments for ${selectedRow.displayName}` : "Payments"}
             </SheetTitle>
-            <SheetDescription>
-              Choose a suggested payment. Venmo opens the payment or request;
-              record it here after the money moves.
-            </SheetDescription>
           </SheetHeader>
           <div className="max-h-[60dvh] space-y-4 overflow-y-auto px-4 pb-8">
             {selectedSuggestions.map((suggestion) => {
